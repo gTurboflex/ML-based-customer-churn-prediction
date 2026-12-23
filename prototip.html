@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnSight ML — Interactive Landing Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="font-bold text-sm tracking-tight leading-tight">ChurnSight ML</div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate" data-i18n="brandSub">Гибридный прогноз оттока и продаж</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">RU</button>
+          <button type="button" data-lang="kz" class="lang-btn px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]">KZ</button>
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <!-- Hero Cover Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left: Value Proposition -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="font-mono text-xs uppercase tracking-wider font-semibold text-[var(--link)]" data-i18n="eyebrow">
+          SIMILARITY-AWARE HYBRID ML PLATFORM
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight" data-i18n="heroTitle">
+          Прогнозирование оттока клиентов и траектории продаж без сырых CRM-выгрузок
+        </h1>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed" data-i18n="heroLead">
+          Выберите сферу бизнеса, наличие аудитории, каналы продвижения и бюджет. Система сопоставит профиль с внутренней базой компаний-аналогов, рассчитает отток через XGBoost + LightGBM и построит 12-месячный прогноз продаж.
+        </p>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a href="#simulator-section" class="px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+            <span data-i18n="heroPrimaryBtn">Настроить свой сценарий</span>
+          </a>
+          <a href="#pipeline-section" class="px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-semibold">
+            <span data-i18n="heroSecondaryBtn">4 этапа ML-ядра</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-4 border-t border-[var(--border)]">
+          <div>
+            <div class="font-mono text-lg font-bold">0.928</div>
+            <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statAuc">ROC-AUC ансамбля</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg font-bold">6.4%</div>
+            <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statMape">MAPE (12 мес.)</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg font-bold">18.4k</div>
+            <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statPeers">когорт в базе</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dual-Mode Interactive Forecast Card -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden">
+        <!-- Top Mode Bar -->
+        <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-1 gap-1 text-xs">
+            <button type="button" data-mode="established" class="mode-tab px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]" data-i18n="modeEstablished">
+              Есть аудитория (Бизнес)
+            </button>
+            <button type="button" data-mode="startup" class="mode-tab px-3 py-1.5 rounded-md font-semibold text-[var(--muted-foreground)]" data-i18n="modeStartup">
+              Стартап / Cold-Start
+            </button>
+          </div>
+          <span id="alpha-badge" class="font-mono text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] font-semibold">
+            α = 0.75 • GBDT + Peers
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Matched Profile Summary -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+            <span id="case-title" class="font-semibold">Производство продукта / FMCG • Омниканал</span>
+            <span id="peer-chip" class="font-mono text-[var(--muted-foreground)]">Top-15 аналогов • cos sim = 0.91</span>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpiChurnLabel">Прогноз оттока</div>
+              <div id="kpi-churn" class="font-mono text-xl font-bold mt-0.5">8.6%</div>
+              <div id="kpi-churn-delta" class="text-xs font-semibold mt-0.5" style="color: var(--success);">−4.6% к базовому</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpiSalesLabel">Прогноз M12</div>
+              <div id="kpi-sales" class="font-mono text-xl font-bold mt-0.5">128.4</div>
+              <div id="kpi-sales-delta" class="text-xs font-semibold mt-0.5" style="color: var(--success);">+28.4% к M1</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="kpiConfidenceLabel">Интервал 90%</div>
+              <div id="kpi-ci" class="font-mono text-xl font-bold mt-0.5">±5.2%</div>
+              <div id="kpi-driver" class="text-xs text-[var(--muted-foreground)] mt-0.5">Драйвер: Loyalty CRM</div>
+            </div>
+          </div>
+
+          <!-- 12-Month Trajectory Chart -->
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold" data-i18n="chartTitle">Траектория продаж на 12 месяцев (M1–M12)</span>
+              <div class="flex items-center gap-3 text-[var(--muted-foreground)]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-0.5 inline-block" style="background: var(--chart-1);"></span>
+                  <span data-i18n="legendOptimized">Ваш сценарий</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-0.5 inline-block border-t border-dashed border-[var(--muted-foreground)]"></span>
+                  <span data-i18n="legendBaseline">Медиана аналогов</span>
+                </span>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg id="trajectory-svg" viewBox="0 0 540 205" class="w-full min-w-[340px] h-auto block"></svg>
+            </div>
+          </div>
+
+          <!-- What-If Budget Slider -->
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1 space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold" data-i18n="sliderLabel">What-If: Выделенный бюджет на маркетинг</span>
+                <span id="budget-readout" class="font-mono font-semibold">120% (Выше среднего)</span>
+              </div>
+              <input id="budget-slider" type="range" min="55" max="160" step="5" value="120" class="w-full accent-[var(--primary)] cursor-pointer" />
+            </div>
+            <button id="reset-btn" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold shrink-0" data-i18n="resetBtn">
+              Сбросить
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Stage ML Architecture -->
+    <section id="pipeline-section" class="space-y-5 pt-4 border-t border-[var(--border)]">
+      <div class="space-y-1.5 max-w-2xl">
+        <div class="font-mono text-xs uppercase tracking-wider font-semibold text-[var(--link)]" data-i18n="pipelineEyebrow">МЕТОДОЛОГИЯ СИСТЕМЫ</div>
+        <h2 class="text-xl font-bold tracking-tight" data-i18n="pipelineTitle">Четыре этапа работы ML-ядра и AI-рекомендаций</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="font-mono text-xs font-bold text-[var(--link)]">01 / ENCODING</div>
+          <div class="font-bold text-sm" data-i18n="step1Title">Категории → Числа</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="step1Desc">
+            Выбор сферы бизнеса, наличия аудитории, способов продвижения и бюджета кодируется в числовой вектор [0/1, %].
+          </p>
+          <div class="font-mono text-xs px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">X = [Sector, Aud, Ch, B_t]</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="font-mono text-xs font-bold text-[var(--link)]">02 / LOCAL DB MATCH</div>
+          <div class="font-bold text-sm" data-i18n="step2Title">Сравнение с базой (K=15)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="step2Desc">
+            Из локальной базы компаний выбираются 15 самых близких аналогов того же раздела и считается их исторический отток.
+          </p>
+          <div class="font-mono text-xs px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">sim(q, c_j) = cos(v_q, v_j)</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="font-mono text-xs font-bold text-[var(--link)]">03 / XGBOOST + LIGHTGBM</div>
+          <div class="font-bold text-sm" data-i18n="step3Title">Расчёт оттока и графика</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="step3Desc">
+            Две библиотеки градиентного бустинга вычисляют отток, а математическая формула строит кривую роста или спада продаж.
+          </p>
+          <div class="font-mono text-xs px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">p̂ = α·f_GBDT + (1−α)∑w_j p_j</div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="font-mono text-xs font-bold text-[var(--link)]">04 / SHAP + GEMINI API</div>
+          <div class="font-bold text-sm" data-i18n="step4Title">Текстовые рекомендации</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="step4Desc">
+            TreeSHAP выделяет факторы риска в %, а Gemini Flash API превращает готовые цифры прогноза в советы для бизнеса.
+          </p>
+          <div class="font-mono text-xs px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)]">TreeSHAP → Gemini Flash</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scenario Builder + TreeSHAP Section -->
+    <section id="simulator-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-[var(--border)]">
+      <!-- Form Preview -->
+      <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div>
+          <h3 class="font-bold text-base" data-i18n="formCardTitle">Выбор категорий пользователя на сайте</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="formCardCaption">
+            Переключайте сферу бизнеса и способы продвижения — график продаж и факторы риска выше пересчитаются мгновенно.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="space-y-1.5">
+            <label for="sector-select" class="font-semibold block" data-i18n="fieldSector">Сфера бизнеса</label>
+            <select id="sector-select" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="manufacturing">Производство продукта / FMCG</option>
+              <option value="coffee">Кофе / Фастфуд бизнес</option>
+              <option value="entertainment">Сфера развлечений</option>
+              <option value="services">Сфера предоставления услуг</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="tier-select" class="font-semibold block" data-i18n="fieldTier">Уровень маркетингового бюджета</label>
+            <select id="tier-select" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="high">Выше среднего (120%)</option>
+              <option value="mid">Средний по нише (100%)</option>
+              <option value="low">Ниже среднего (70%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="font-semibold" data-i18n="fieldChannels">Способ продвижения и удержания</div>
+          <div class="flex flex-wrap gap-2" id="channel-pills">
+            <button type="button" data-channel="loyalty" class="channel-pill px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+              Бонусы / Лояльность (CRM)
+            </button>
+            <button type="button" data-channel="social" class="channel-pill px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+              Соцсети и Таргет
+            </button>
+            <button type="button" data-channel="retail" class="channel-pill px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+              Офлайн / Ритейл акции
+            </button>
+            <button type="button" data-channel="onboarding" class="channel-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">
+              Повторные рассылки / Онбординг
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TreeSHAP + AI Recommendation Card -->
+      <div class="p-5 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4">
+        <div>
+          <h3 class="font-bold text-base" data-i18n="shapCardTitle">Факторы TreeSHAP + Рекомендация Gemini Flash</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="shapCardCaption">
+            Зелёные индикаторы снижают вероятность ухода клиентов, красные — повышают риск оттока.
+          </p>
+        </div>
+
+        <div id="shap-list" class="space-y-3 text-xs"></div>
+
+        <div id="shap-rec" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SECTOR_LABELS = {
+      manufacturing: 'Производство продукта / FMCG • Омниканал',
+      coffee: 'Кофе / Фастфуд бизнес • Локальный + Доставка',
+      entertainment: 'Сфера развлечений • Событийный трафик',
+      services: 'Сфера предоставления услуг • Подписка / Запись'
+    };
+
+    const I18N = {
+      ru: {
+        brandSub: 'Гибридный прогноз оттока и продаж',
+        eyebrow: 'SIMILARITY-AWARE HYBRID ML PLATFORM',
+        heroTitle: 'Прогнозирование оттока клиентов и траектории продаж без сырых CRM-выгрузок',
+        heroLead: 'Выберите сферу бизнеса, наличие аудитории, каналы продвижения и бюджет. Система сопоставит профиль с внутренней базой компаний-аналогов, рассчитает отток через XGBoost + LightGBM и построит 12-месячный прогноз продаж.',
+        heroPrimaryBtn: 'Настроить свой сценарий',
+        heroSecondaryBtn: '4 этапа ML-ядра',
+        statAuc: 'ROC-AUC ансамбля',
+        statMape: 'MAPE (12 мес.)',
+        statPeers: 'когорт в базе',
+        modeEstablished: 'Есть аудитория (Бизнес)',
+        modeStartup: 'Стартап / Cold-Start',
+        kpiChurnLabel: 'Прогноз оттока',
+        kpiSalesLabel: 'Прогноз M12',
+        kpiConfidenceLabel: 'Интервал 90%',
+        chartTitle: 'Траектория продаж на 12 месяцев (M1–M12)',
+        legendOptimized: 'Ваш сценарий',
+        legendBaseline: 'Медиана аналогов',
+        sliderLabel: 'What-If: Выделенный бюджет на маркетинг',
+        resetBtn: 'Сбросить',
+        pipelineEyebrow: 'МЕТОДОЛОГИЯ СИСТЕМЫ',
+        pipelineTitle: 'Четыре этапа работы ML-ядра и AI-рекомендаций',
+        step1Title: 'Категории → Числа',
+        step1Desc: 'Выбор сферы бизнеса, наличия аудитории, способов продвижения и бюджета кодируется в числовой вектор [0/1, %].',
+        step2Title: 'Сравнение с базой (K=15)',
+        step2Desc: 'Из локальной базы компаний выбираются 15 самых близких аналогов того же раздела и считается их исторический отток.',
+        step3Title: 'Расчёт оттока и графика',
+        step3Desc: 'Две библиотеки градиентного бустинга вычисляют отток, а математическая формула строит кривую роста или спада продаж.',
+        step4Title: 'Текстовые рекомендации',
+        step4Desc: 'TreeSHAP выделяет факторы риска в %, а Gemini Flash API превращает готовые цифры прогноза в советы для бизнеса.',
+        formCardTitle: 'Выбор категорий пользователя на сайте',
+        formCardCaption: 'Переключайте сферу бизнеса и способы продвижения — график продаж и факторы риска выше пересчитаются мгновенно.',
+        fieldSector: 'Сфера бизнеса',
+        fieldTier: 'Уровень маркетингового бюджета',
+        fieldChannels: 'Способ продвижения и удержания',
+        shapCardTitle: 'Факторы TreeSHAP + Рекомендация Gemini Flash',
+        shapCardCaption: 'Зелёные индикаторы снижают вероятность ухода клиентов, красные — повышают риск оттока.'
+      },
+      kz: {
+        brandSub: 'Тұтынушылардың кетуін және сатылымды болжау',
+        eyebrow: 'ML-ГЕ НЕГІЗДЕЛГЕН БОЛЖАУ ЖӘНЕ ТАЛДАУ ЖҮЙЕСІ',
+        heroTitle: 'CRM деректерінсіз тұтынушылардың кетуін және 12 айлық сатылымды болжау',
+        heroLead: 'Бизнес саласын, аудиторияның болуын, жарнама арналарын және бюджетті таңдаңыз. Жүйе ішкі базамен салыстырып, XGBoost + LightGBM арқылы кету қаупі мен сатылым қисығын есептейді.',
+        heroPrimaryBtn: 'Сценарийді баптау',
+        heroSecondaryBtn: 'ML-ядроның 4 кезеңі',
+        statAuc: 'Ансамбль ROC-AUC',
+        statMape: 'MAPE (12 ай)',
+        statPeers: 'когорта базада',
+        modeEstablished: 'Аудитория бар (Бизнес)',
+        modeStartup: 'Стартап / Cold-Start',
+        kpiChurnLabel: 'Кету қаупі',
+        kpiSalesLabel: 'M12 болжамы',
+        kpiConfidenceLabel: '90% интервал',
+        chartTitle: '12 айлық сатылым траекториясы (M1–M12)',
+        legendOptimized: 'Сіздің сценарий',
+        legendBaseline: 'Салалық медиана',
+        sliderLabel: 'What-If: Маркетингке бөлінген бюджет',
+        resetBtn: 'Қалпына келтіру',
+        pipelineEyebrow: 'ЖҮЙЕ МЕТОДОЛОГИЯСЫ',
+        pipelineTitle: 'ML-ядро мен AI-ұсыныстардың төрт кезеңі',
+        step1Title: 'Санаттар → Сандар',
+        step1Desc: 'Бизнес саласы, аудитория, жарнама тәсілдері мен бюджет сандық векторға [0/1, %] түрлендіріледі.',
+        step2Title: 'Базамен салыстыру (K=15)',
+        step2Desc: 'Жергілікті дерекқордан ең ұқсас 15 компания таңдалып, олардың тарихи кету деңгейі есептеледі.',
+        step3Title: 'Кету және график есебі',
+        step3Desc: 'XGBoost пен LightGBM кету пайызын шығарады, ал формула 12 айлық сатылым өсуін немесе құлдырауын құрады.',
+        step4Title: 'Мәтіндік ұсыныстар',
+        step4Desc: 'TreeSHAP факторларды көрсетеді, ал Gemini Flash API дайын сандар негізінде бизнеске кеңес жазады.',
+        formCardTitle: 'Сайттағы пайдаланушы санаттары',
+        formCardCaption: 'Бизнес саласы мен жарнама арналарын ауыстырып, график пен тәуекел факторларының өзгерісін көріңіз.',
+        fieldSector: 'Бизнес саласы',
+        fieldTier: 'Маркетингтік бюджет деңгейі',
+        fieldChannels: 'Жарнама және ұстап қалу тәсілдері',
+        shapCardTitle: 'TreeSHAP факторлары + Gemini Flash кеңесі',
+        shapCardCaption: 'Жасыл жолақтар кету қаупін азайтады, қызыл жолақтар — тәуекелді арттырады.'
+      },
+      en: {
+        brandSub: 'Hybrid Churn & Sales Intelligence',
+        eyebrow: 'SIMILARITY-AWARE HYBRID ML PLATFORM',
+        heroTitle: 'Predict Customer Churn & 12-Month Sales Trajectories Without Raw CRM Logs',
+        heroLead: 'Select your business sector, audience status, promotion methods, and marketing budget. Our local engine matches top-15 peer cohorts and fuses XGBoost + LightGBM to forecast churn risk and 12-month sales.',
+        heroPrimaryBtn: 'Configure Scenario',
+        heroSecondaryBtn: '4-Stage ML Core',
+        statAuc: 'Ensemble ROC-AUC',
+        statMape: '12M Sales MAPE',
+        statPeers: 'peer cohorts',
+        modeEstablished: 'Existing Audience (Business)',
+        modeStartup: 'Startup / Cold-Start',
+        kpiChurnLabel: 'Predicted Churn',
+        kpiSalesLabel: 'M12 Projection',
+        kpiConfidenceLabel: '90% Interval',
+        chartTitle: '12-Month Sales Trajectory Forecast (M1–M12)',
+        legendOptimized: 'Your Scenario',
+        legendBaseline: 'Peer Median',
+        sliderLabel: 'What-If: Allocated Marketing Budget',
+        resetBtn: 'Reset',
+        pipelineEyebrow: 'SYSTEM METHODOLOGY',
+        pipelineTitle: 'Four-Stage ML Core & AI Recommendation Flow',
+        step1Title: 'Categories → Numeric Vector',
+        step1Desc: 'Business sector, audience presence, promotion flags, and budget ratio map into a numeric array [0/1, %].',
+        step2Title: 'Local DB Peer Match (K=15)',
+        step2Desc: 'Cosine similarity retrieves 15 closest companies in the same sector from our local dataset.',
+        step3Title: 'XGBoost + LightGBM Forecast',
+        step3Desc: 'Gradient-boosted decision trees calculate churn %, feeding the 12-month sales growth/decline equation.',
+        step4Title: 'SHAP + Gemini Flash Advice',
+        step4Desc: 'TreeSHAP computes exact feature impacts, and Gemini Flash API turns verified numbers into clear advice.',
+        formCardTitle: 'Guided Website Category Selector',
+        formCardCaption: 'Switch business sectors, budget tiers, or promotion channels to see real-time ML forecast recalculations.',
+        fieldSector: 'Business Sector',
+        fieldTier: 'Marketing Budget Tier',
+        fieldChannels: 'Promotion & Retention Methods',
+        shapCardTitle: 'TreeSHAP Attributions + Gemini Flash Insight',
+        shapCardCaption: 'Green bars reduce predicted customer attrition; red bars elevate churn vulnerability.'
+      }
+    };
+
+    const state = {
+      lang: 'ru',
+      mode: 'established',
+      sector: 'manufacturing',
+      budgetRatio: 120,
+      channels: new Set(['loyalty', 'social', 'retail'])
+    };
+
+    function budgetTierLabel(val) {
+      if (val < 85) return `${val}% (${state.lang === 'en' ? 'Below Avg' : state.lang === 'kz' ? 'Орташадан төмен' : 'Ниже среднего'})`;
+      if (val <= 115) return `${val}% (${state.lang === 'en' ? 'Average' : state.lang === 'kz' ? 'Орташа' : 'Средний'})`;
+      return `${val}% (${state.lang === 'en' ? 'Above Avg' : state.lang === 'kz' ? 'Орташадан жоғары' : 'Выше среднего'})`;
+    }
+
+    function computeForecast() {
+      const isStartup = state.mode === 'startup';
+      const b = state.budgetRatio / 100;
+      const hasLoyalty = state.channels.has('loyalty') || state.channels.has('onboarding');
+      const sectorOffset =
+        state.sector === 'coffee' ? 2.1 : state.sector === 'entertainment' ? 1.4 : state.sector === 'services' ? -0.6 : 0.0;
+      const baseChurn = (isStartup ? 29.5 : 13.2) + sectorOffset;
+
+      const churnRaw =
+        baseChurn -
+        9.2 * Math.log(b) +
+        (hasLoyalty ? (isStartup ? -5.8 : -2.6) : (isStartup ? 4.5 : 2.4)) +
+        (state.channels.size - 2.5) * -1.1;
+
+      const churn = Number(Math.max(4.8, Math.min(46.0, churnRaw)).toFixed(1));
+      const seasonality = [1.0, 0.99, 1.01, 1.03, 1.05, 1.07, 1.06, 1.04, 1.02, 1.03, 1.06, 1.09];
+      const series = [];
+      const baseline = [];
+
+      let cur = isStartup ? 14.0 : 100.0;
+      let peer = isStartup ? 14.0 : 100.0;
+      const gamma = isStartup ? 0.42 : 0.24;
+      const beta = isStartup ? 0.21 : 0.085;
+
+      for (let m = 0; m < 12; m++) {
+        if (m > 0) {
+          cur =
+            cur *
+            (1 - gamma * (churn / 100 / 3.2)) *
+            (1 + beta * Math.log(1 + b * 1.35) - (isStartup ? 0.07 : 0.035)) *
+            (seasonality[m] / seasonality[m - 1]);
+          peer =
+            peer *
+            (1 - gamma * (baseChurn / 100 / 3.2)) *
+            (1 + beta * Math.log(2.35) - (isStartup ? 0.07 : 0.035)) *
+            (seasonality[m] / seasonality[m - 1]);
+        }
+        series.push(Number(cur.toFixed(1)));
+        baseline.push(Number(peer.toFixed(1)));
+      }
+
+      return { churn, baseChurn, series, baseline, ciHalfWidth: isStartup ? 9.4 : 5.2, hasLoyalty };
+    }
+
+    function drawChart(forecast) {
+      const svg = document.getElementById('trajectory-svg');
+      const styles = getComputedStyle(document.documentElement);
+      const borderCol = styles.getPropertyValue('--border').trim() || '#cbd5e1';
+      const mutedCol = styles.getPropertyValue('--muted-foreground').trim() || '#64748b';
+      const primaryCol = styles.getPropertyValue('--chart-1').trim() || styles.getPropertyValue('--primary').trim() || '#0d9488';
+
+      const W = 540, H = 205, padL = 44, padR = 16, padT = 16, padB = 28;
+      const allVals = [
+        ...forecast.series.map((v) => v * (1 + forecast.ciHalfWidth / 100)),
+        ...forecast.series.map((v) => v * (1 - forecast.ciHalfWidth / 100)),
+        ...forecast.baseline
+      ];
+      const minV = Math.max(0, Math.min(...allVals) * 0.92);
+      const maxV = Math.max(...allVals) * 1.06;
+
+      const xAt = (i) => padL + (i / 11) * (W - padL - padR);
+      const yAt = (v) => padT + (1 - (v - minV) / (maxV - minV || 1)) * (H - padT - padB);
+
+      const upper = forecast.series.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v * (1 + forecast.ciHalfWidth / 100)).toFixed(1)}`);
+      const lower = [...forecast.series].reverse().map((v, idx) => {
+        const i = 11 - idx;
+        return `${xAt(i).toFixed(1)},${yAt(v * (1 - forecast.ciHalfWidth / 100)).toFixed(1)}`;
+      });
+
+      const mainPath = forecast.series.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+      const basePath = forecast.baseline.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+      let grid = '';
+      for (let g = 0; g <= 3; g++) {
+        const val = minV + (g / 3) * (maxV - minV);
+        const y = yAt(val).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${borderCol}" stroke-width="1" />`;
+        grid += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="12" fill="${mutedCol}" font-family="monospace">${Math.round(val)}</text>`;
+      }
+
+      let months = '';
+      for (let i = 0; i < 12; i++) {
+        months += `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="${mutedCol}" font-family="monospace">M${i + 1}</text>`;
+      }
+
+      svg.innerHTML = `
+        ${grid}
+        <polygon points="${[...upper, ...lower].join(' ')}" fill="${primaryCol}" fill-opacity="0.14" />
+        <path d="${basePath}" fill="none" stroke="${mutedCol}" stroke-width="1.8" stroke-dasharray="5 4" />
+        <path d="${mainPath}" fill="none" stroke="${primaryCol}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="${xAt(11).toFixed(1)}" cy="${yAt(forecast.series[11]).toFixed(1)}" r="4.5" fill="${primaryCol}" />
+        ${months}
+      `;
+    }
+
+    function renderUI() {
+      const isStartup = state.mode === 'startup';
+      const f = computeForecast();
+
+      document.getElementById('alpha-badge').textContent = isStartup
+        ? 'α = 0.45 • Cold-Start Peers'
+        : 'α = 0.75 • GBDT + Peers';
+      document.getElementById('case-title').textContent = SECTOR_LABELS[state.sector];
+      document.getElementById('peer-chip').textContent = isStartup
+        ? 'Top-15 аналогов • cos sim = 0.84'
+        : 'Top-15 аналогов • cos sim = 0.91';
+
+      document.getElementById('kpi-churn').textContent = `${f.churn}%`;
+      const diff = (f.churn - f.baseChurn).toFixed(1);
+      const churnDelta = document.getElementById('kpi-churn-delta');
+      churnDelta.textContent = `${diff > 0 ? '+' : ''}${diff}% к медиане базы`;
+      churnDelta.style.color = diff <= 0 ? 'var(--success)' : 'var(--error)';
+
+      const endVal = f.series[11];
+      document.getElementById('kpi-sales').textContent = isStartup ? `$${endVal}k` : `${endVal}`;
+      const salesDelta = document.getElementById('kpi-sales-delta');
+      if (isStartup) {
+        salesDelta.textContent = 'выручка к M12';
+        salesDelta.style.color = endVal >= 45 ? 'var(--success)' : 'var(--warning)';
+      } else {
+        const pct = (endVal - 100).toFixed(1);
+        salesDelta.textContent = `${pct >= 0 ? '+' : ''}${pct}% к M1`;
+        salesDelta.style.color = pct >= 0 ? 'var(--success)' : 'var(--error)';
+      }
+
+      document.getElementById('kpi-ci').textContent = `±${f.ciHalfWidth}%`;
+      document.getElementById('kpi-driver').textContent = f.hasLoyalty ? 'Удержание активно' : 'Риск: Нет лояльности';
+      document.getElementById('budget-readout').textContent = budgetTierLabel(state.budgetRatio);
+
+      drawChart(f);
+
+      const bDiff = state.budgetRatio - 100;
+      const drivers = [
+        {
+          name: isStartup ? 'Повторные касания / Онбординг (M3–M6)' : 'Наличие бонусов и CRM-лояльности',
+          impact: f.hasLoyalty ? -3.4 : +3.8,
+          width: f.hasLoyalty ? 78 : 82,
+          good: f.hasLoyalty
+        },
+        {
+          name: 'Маркетинговый бюджет относительно аналогов (B_t / B_0)',
+          impact: bDiff >= 0 ? -Number((bDiff * 0.06 + 0.8).toFixed(1)) : +Number((Math.abs(bDiff) * 0.09 + 1.1).toFixed(1)),
+          width: Math.min(92, Math.max(24, Math.abs(bDiff) * 1.2 + 30)),
+          good: bDiff >= 0
+        },
+        {
+          name: 'Комбинация каналов продвижения',
+          impact: state.channels.size >= 3 ? -1.9 : +2.2,
+          width: state.channels.size >= 3 ? 56 : 64,
+          good: state.channels.size >= 3
+        }
+      ];
+
+      document.getElementById('shap-list').innerHTML = drivers
+        .map(
+          (d) => `
+          <div class="space-y-1">
+            <div class="flex justify-between gap-2">
+              <span class="font-semibold">${d.name}</span>
+              <span class="font-mono font-semibold" style="color: ${d.good ? 'var(--success)' : 'var(--error)'};">
+                ${d.impact > 0 ? '+' : ''}${d.impact}%
+              </span>
+            </div>
+            <div class="h-2 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${d.width}%; background: ${d.good ? 'var(--success)' : 'var(--error)'};"></div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      document.getElementById('shap-rec').innerHTML = !f.hasLoyalty
+        ? '<strong>Gemini Flash (на основе расчёта ML):</strong> По базе похожих компаний отсутствие программы удержания повышает отток на +3.8%. Добавьте бонусы за повторный заказ — это развернёт кривую продаж вверх без роста бюджета.'
+        : state.budgetRatio < 90
+        ? '<strong>Gemini Flash (на основе расчёта ML):</strong> Бюджет ниже среднего по вашей сфере ведёт к просадке трафика после 4-го месяца. Рекомендуется поднять долю удержания до 100% медианы аналогов.'
+        : '<strong>Gemini Flash (на основе расчёта ML):</strong> Ваш набор каналов и бюджет выше среднего удерживают отток на безопасном уровне и дают устойчивый рост к M12.';
+    }
+
+    document.querySelectorAll('.mode-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-tab').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'mode-tab px-3 py-1.5 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'mode-tab px-3 py-1.5 rounded-md font-semibold text-[var(--muted-foreground)]';
+        });
+        renderUI();
+      });
+    });
+
+    document.getElementById('budget-slider').addEventListener('input', (e) => {
+      state.budgetRatio = Number(e.target.value);
+      renderUI();
+    });
+
+    document.getElementById('tier-select').addEventListener('change', (e) => {
+      const val = e.target.value === 'high' ? 120 : e.target.value === 'mid' ? 100 : 70;
+      state.budgetRatio = val;
+      document.getElementById('budget-slider').value = String(val);
+      renderUI();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state.budgetRatio = 120;
+      document.getElementById('budget-slider').value = '120';
+      document.getElementById('tier-select').value = 'high';
+      state.channels = new Set(['loyalty', 'social', 'retail']);
+      syncPills();
+      renderUI();
+    });
+
+    function syncPills() {
+      document.querySelectorAll('.channel-pill').forEach((pill) => {
+        const on = state.channels.has(pill.dataset.channel);
+        pill.className = on
+          ? 'channel-pill px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+          : 'channel-pill px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+      });
+    }
+
+    document.querySelectorAll('.channel-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const ch = pill.dataset.channel;
+        if (state.channels.has(ch) && state.channels.size > 1) state.channels.delete(ch);
+        else state.channels.add(ch);
+        syncPills();
+        renderUI();
+      });
+    });
+
+    document.getElementById('sector-select').addEventListener('change', (e) => {
+      state.sector = e.target.value;
+      if (state.sector === 'coffee') {
+        document.querySelector('.mode-tab[data-mode="startup"]').click();
+      } else {
+        renderUI();
+      }
+    });
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang;
+        state.lang = lang;
+        const dict = I18N[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'lang-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'lang-btn px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)]';
+        });
+        renderUI();
+      });
+    });
+
+    window.addEventListener('themechange', renderUI);
+    renderUI();
+  </script>
+</body>
+</html>

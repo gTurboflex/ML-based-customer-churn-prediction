@@ -1,79 +1,137 @@
-# GEMZ Adaptive Roguelike
+# ChurnSight ML
 
-**Diploma project:** Design and evaluation of a player profiling and bounded enemy adaptation system in a 3D roguelike game.
+**Official Diploma Project Title:**
+- **EN:** *Development of an ML-based customer churn prediction and analysis system*
+- **RU:** *Разработка системы и анализа прогнозирования оттока клиентов на основе ML*
+- **KZ:** *ML-ге негізделген тұтынушылардың кетуін болжау және талдау жүйесін әзірлеу*
 
-GEMZ is a single-player expedition game in which a space miner explores alien caves, collects energy crystals and chooses whether to descend or extract. The game is an experimental environment for comparing static difficulty, rule-based adaptation and adaptation informed by a learned player profile.
+**ChurnSight ML (v2.0)** is a dual-layer web decision-support platform that combines an **empirically verified account-level churn prediction core** (Logistic Regression + Random Forest) with a **dual-mode business & cold-start 12-month sales simulator** powered by Top-15 peer similarity search, exact feature attribution, and grounded Gemini Flash recommendations (RU / KZ / EN).
 
-## Problem and intended users
+> - Complete unified specification (RU), including the changelog merging the original concept with the empirical benchmark and IEEE paper: [`docs/UNIFIED_CONCEPT.md`](docs/UNIFIED_CONCEPT.md)
+> - Project execution plan, team responsibilities, and macOS/Windows development standards: [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)
 
-Fixed enemy behavior can become predictable, while aggressive difficulty changes can feel unfair. The engineering problem is to detect changes in combat style and respond within explicit timing, strength and performance limits. Intended users are PC action roguelike players; researchers and the supervisor use local experiment logs to assess the system. Improved enjoyment is a hypothesis, not an established project result.
+---
 
-## Team and supervision
+## Team and Supervision
 
-| Member | Group | Proposed responsibility |
-|---|---|---|
-| Sailaubek Zhangir | SE-2429 | Gameplay loop, Unity scenes, enemy state machines and UX |
-| Yessentemirov Yergun | SE-2418 | Telemetry, profiling, EAS controller and evaluation tooling |
+| Member | Group | GitHub | Dev Platform | Primary Focus |
+| :--- | :---: | :---: | :---: | :--- |
+| **Yessentemirov Yergun** | SE-2418 | `gTurboflex` | macOS + Windows | System architecture, FastAPI backend, SQLite & Macro simulator (Layer 2), Gemini Flash + Offline Fallback, Frontend v2.0 |
+| **Sailaubek Zhangir** | SE-2429 | `ynagi-1` | Windows | Empirical ML benchmark (Layer 1), reproducible training & validation (`churn_benchmark.ipynb`), extended CV/multi-sector experiments, IEEE paper |
 
-The team agreed the responsibility split on 22 October 2026. Repository owner **gTurboflex** is **Yessentemirov Yergun, SE-2418**, confirmed by the owner. Supervisor: **Aigerim Bakiyeva**. Yergun uses YouTrack `admin`; Zhangir uses YouTrack `Zhangir` and GitHub `ynagi-1`. Both have project access. Supervisor and committee access still requires verification.
+**Academic Supervisor:** **Aigerim Bakiyeva**
 
-## Scope and current status
+> *Repository migration note:* This repository previously hosted an earlier roguelike diploma draft. Following advisor approval of the official topic (*Development of an ML-based customer churn prediction and analysis system*), the repository was fully transitioned to **ChurnSight ML (v2.0)**.
 
-The original package was prepared on 21 October 2026. On 22 October the owner requested a split of future imports between individual accounts. This branch includes Yergun's reviewed analysis, architecture, reference controller and tests, plus the prepared protocol, HTML mock-up and pending walkthrough checklist imported under GEMZ-2/GEMZ-6 from Zhangir's handoff. Source inspection and controller verification are recorded separately from participant evidence and browser execution. The imports do not establish earlier independent student work. PR #2 records controller review and correction; PR #3 records the protocol and mock-up import review.
+---
 
-The draft history was reorganized on 22 October 2026 at the repository owner's request. The old release and tag are withdrawn. A new checkpoint version must be created after the individual contributions and reviews are accepted.
+## Verified Benchmark Summary (25 Runs)
 
-**There is no playable Unity build, collected player dataset, trained classifier, user-study result or supervisor approval yet.** The Python model receives manually supplied probability vectors; it does not demonstrate learned enemy intelligence. The mockup is a scenario prototype, not a 3D game.
+Before implementing the production backend, we benchmarked five classifier families across five random seeds (`42, 123, 2024, 3407, 777`) on the public **IBM Telco Customer Churn** dataset (`blastchar/telco-customer-churn`, 7,043 records, 46 encoded features after train-only median imputation, `StandardScaler`, and `OneHotEncoder`, stratified `70/15/15` split). Model selection was pre-locked on mean validation ROC-AUC prior to test evaluation, and all 25 `.joblib` pipelines passed reload verification (`10^-9` tolerance).
 
-The MVP targets Windows PC, one planet, a modular cave route, one playable miner, three enemy archetypes, two damage types, extraction and a 10–15 minute experimental run. NPC expedition members are narrative context. Squad AI, multiplayer, a galaxy simulation and fully destructible voxel terrain are outside the MVP.
+**Held-out Test Performance (`N = 1,057`, mean over 5 seeds):**
 
-## Technologies
+| Model / Baseline | Accuracy | Precision | Recall | Churn F1 | ROC-AUC (mean ± SD) | PR-AUC | Fit Time (s) | Artifact Size |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression (Primary)** | 0.7474 | 0.5165 | **0.7794** | **0.6213** | **0.8447 ± 0.0000** | 0.6588 | **0.03** | **~4 KB** |
+| **Random Forest (Secondary)** | **0.7714** | **0.5564** | 0.6918 | 0.6167 | 0.8395 ± 0.0006 | **0.6676** | 0.74 | ~4.5 MB |
+| LightGBM | 0.7595 | 0.5353 | 0.7246 | 0.6157 | 0.8310 ± 0.0027 | 0.6530 | 0.10 | ~0.3 MB |
+| XGBoost | 0.7565 | 0.5304 | 0.7324 | 0.6152 | 0.8307 ± 0.0017 | 0.6536 | 0.51 | ~0.4 MB |
+| MLP (64, 32) | 0.7574 | 0.5495 | 0.4890 | 0.5171 | 0.7873 ± 0.0088 | 0.5429 | 3.01 | — |
+| Majority Class (No churn) | 0.7342 | — | — | 0.0000 | 0.5000 | — | — | — |
+| Stratified Random | 0.6008 | — | — | 0.2464 | 0.4875 | — | — | — |
 
-Planned game stack: Unity 6 / C#, URP and stylized low-poly materials. Exact editor and package versions will be pinned when the Unity project is initialized. ML experiments will use Python and scikit-learn; Decision Tree, Random Forest and k-NN are candidates. The intended runtime loads a versioned compact tree model locally in C#; no Python service or network access is required during play. The current reference model uses only Python standard-library modules.
+### Key Empirical Findings
+- **Hypothesis H1 refuted:** L2-regularized Logistic Regression outperformed both XGBoost (`-0.0140` ROC-AUC) and LightGBM (`-0.0137` ROC-AUC) across all 5 seeds while offering deterministic predictions (`SD = 0.0000`), sub-millisecond inference, and exact zero-overhead log-odds attribution ($w_j x_j$).
+- **Cost-sensitive weighting over SMOTE:** Inverse-frequency class weighting ($w_{\text{pos}} = 3622 / 1308 = 2.769$) preserves calibrated probabilities without synthetic oversampling distortion.
+- **No hard 0.5 cutoff:** Contract-tier disaggregation showed two-year contracts have 2.0% churn (`ROC-AUC = 0.800` within segment) yet `Recall = 0.000` at a global `0.5` cutoff. The web UI therefore displays continuous probabilities and segment-calibrated risk tiers.
 
-## Read the materials
+---
 
-1. [Proposal and scope](docs/01-proposal.md)
-2. [Literature review and source register](docs/02-literature-review.md)
-3. [Existing systems comparison](docs/03-existing-systems.md)
-4. [Technology alternatives](docs/04-technology-comparison.md)
-5. [Requirements and acceptance criteria](docs/05-requirements.md)
-6. [Architecture and adaptation specification](docs/06-architecture.md)
-7. [Verification and evaluation](docs/07-verification.md)
-8. [Management, milestones and risks](docs/08-management.md)
-9. [User discussion protocol and unfilled evidence register](docs/09-user-evidence.md)
-10. [Supervisor review record](docs/10-supervisor-feedback.md)
-11. [Submission readiness checklist](docs/11-submission.md)
-12. [Data dictionary](docs/12-data-dictionary.md)
-13. [Architecture decision records](docs/adr/decisions.md)
+## Unified Two-Layer Architecture
 
-[YouTrack project](https://gemz-diploma.youtrack.cloud/projects/GEMZ) · [Task list](https://gemz-diploma.youtrack.cloud/issues/GEMZ) · [Task board](https://gemz-diploma.youtrack.cloud/agiles/204-1/218-1). Eleven actual tasks, **GEMZ-1 through GEMZ-11**, have priorities, due dates, acceptance criteria and a PR link. On 22 October the assignees were verified as Yergun/admin: GEMZ-1, 3, 4, 5, 7, 8, 9, 11; Zhangir: GEMZ-2, 6, 10. All remain To do. Task assignment is not evidence of completion. See [assignment records](management/backlog.json).
+1. **Layer 1 — Micro (Account-Level Churn Analyzer):**
+   - Single customer form or batch CSV upload powered by **Logistic Regression** (primary) with an optional **Random Forest** ensemble comparison toggle (`TreeSHAP`).
+   - Outputs continuous churn probability, segment-calibrated risk tier, and exact signed log-odds feature contributions.
+2. **Layer 2 — Macro (Dual-Mode Business & Cold-Start 12-Month Simulator):**
+   - Supports **Established Business** ($\alpha = 0.75$) and **Startup / Cold-Start** ($\alpha = 0.45$) modes using Top-15 Cosine + Softmax ($\tau = 5.0$) peer similarity search stored in SQLite (`peer_companies`, `sector_parameters`, `prediction_logs`).
+   - Projects 12-month sales trajectories with a 90% interval and interactive What-If budget/channel sliders. Batch portfolio churn from Layer 1 feeds directly into Layer 2.
+3. **Grounded AI Recommendations:**
+   - Strict separation between math and text: **Google Gemini 2.5 Flash API** (`google-genai`) only verbalizes exact precomputed ML outputs and risk drivers into 3 actionable recommendations (**RU / KZ / EN**), backed by a deterministic **Offline Fallback** template engine.
 
-## Run and check what exists
+---
 
-Download or clone this branch, extract the repository ZIP if needed, and open `prototype/index.html` from the repository root in a current desktop browser (for example, use File > Open in Chrome). The HTML is self-contained and needs no build step or server. Follow [the walkthrough checklist](docs/14-prototype-walkthrough.md) and record only actual results. All eight browser scenarios currently remain **Not run**, and the interview register is unfilled. The file is an imported offline scenario mock-up with simulated inputs; it is not Unity gameplay, measured telemetry or a trained classifier.
-
-From the repository root, with Python 3.10 or later:
-
-```text
-python -m src.adaptation.demo
-python -m unittest discover -s tests -v
-python scripts/check_materials.py
-```
-
-The first command prints a deterministic synthetic controller demonstration. The second checks safety limits, fallback behavior and profile forgetting. The third checks required artifacts and local Markdown links. No third-party dependencies are required for these commands. Unity execution instructions will be added together with the first runnable Unity scene.
-
-## Structure and development process
+## Repository Structure
 
 ```text
-src/adaptation/   Executable reference model, not Unity runtime code
-prototype/        Imported offline HTML mock-up; browser walkthrough Not run
-docs/             Proposal, review, requirements, architecture, evaluation
-diagrams/         Editable SVG and PlantUML sources, PNG exports
-tests/            Controller contract tests
-config/           Non-secret configuration example
-management/       Task package and YouTrack setup status
-scripts/          Materials integrity check
+.
+├── .github/
+│   └── pull_request_template.md
+├── docs/
+│   ├── UNIFIED_CONCEPT.md                         # Complete merged project concept (RU)
+│   ├── PROJECT_PLAN.md                            # Execution plan, roles & cross-platform guide
+│   ├── original/
+│   │   └── ChurnSight_ML_Original_Concept.docx    # Initial draft concept (v1)
+│   └── research/
+│       ├── Model_Selection_Benchmark_Report.docx  # 25-run empirical benchmark report
+│       └── IEEE_Paper_Churn_Benchmark.docx        # IEEE student conference paper draft
+├── notebooks/
+│   └── churn_benchmark.ipynb                      # Reproducible 5-model × 5-seed experiment
+├── scripts/
+│   └── check_materials.py                         # Documentation & repository integrity checker
+├── prototip.html                                  # Interactive landing prototype (v1, v2 update planned)
+├── requirements.txt                               # Cross-platform Python dependencies
+├── .env.example                                   # Environment variables template (no secrets)
+├── .gitattributes                                 # LF normalization across macOS & Windows
+├── .gitignore
+├── CONTRIBUTING.md
+└── README.md
 ```
 
-Use individual student accounts, real task branches, pull requests and another team member's substantive review. See [CONTRIBUTING.md](CONTRIBUTING.md). The initial materials were prepared on 21 October 2026, not evidence of earlier student contributions. Each student must inspect, understand and contribute to the materials, then record substantive revisions under their own account. The submission tag `pre-defense-1` must be created only after the agreed review; do not move a submitted tag.
+---
+
+## Cross-Platform Quick Start (Windows & macOS)
+
+1. **Create and activate a Python 3.12+ virtual environment:**
+
+   - **Windows (PowerShell):**
+     ```powershell
+     py -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     pip install -r requirements.txt
+     ```
+
+   - **macOS (zsh):**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install -r requirements.txt
+     # Note: LightGBM on macOS may require OpenMP: brew install libomp
+     ```
+
+2. **Configure environment variables (optional, Offline Fallback works without a key):**
+   - Copy `.env.example` to `.env` and set `GEMINI_API_KEY` locally (never commit `.env`).
+
+3. **Run repository integrity check:**
+   ```bash
+   python scripts/check_materials.py
+   ```
+
+4. **Preview the current interactive UI prototype:**
+   - Open `prototip.html` directly in a desktop browser (no build step required).
+
+---
+
+## Roadmap
+
+See [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) for detailed milestones, ownership, and acceptance criteria.
+
+- [x] Draft original product concept (`v1`) and interactive landing prototype (`prototip.html`)
+- [x] Run reproducible 25-fit benchmark on Kaggle Telco Customer Churn (`notebooks/churn_benchmark.ipynb`)
+- [x] Write model-selection report and IEEE conference paper draft
+- [x] Merge product vision and empirical research into `docs/UNIFIED_CONCEPT.md`
+- [x] Migrate team diploma repository to ChurnSight ML with cross-platform setup and `docs/PROJECT_PLAN.md`
+- [ ] Export reproducible `.joblib` pipelines + feature schema and sync library versions in the IEEE draft
+- [ ] Build FastAPI backend (`/predict/customer`, `/predict/batch`, `/simulate/business`, `/recommendations`) with SQLite & Offline Fallback
+- [ ] Update `prototip.html` / `frontend/` from v1 draft placeholders (`0.928`, `XGBoost + LightGBM`, `18.4k`) to verified v2 metrics and dual-layer UI tabs
+- [ ] Extend experiments with repeated cross-validation, segment-specific thresholds, and Banking/E-commerce datasets

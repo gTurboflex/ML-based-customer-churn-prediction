@@ -1,19 +1,20 @@
-## Problem and result
+## Summary
 
-Describe the concrete change and the requirement it addresses.
+Describe the concrete change and which stage of [`docs/PROJECT_PLAN.md`](../docs/PROJECT_PLAN.md) or [`docs/UNIFIED_CONCEPT.md`](../docs/UNIFIED_CONCEPT.md) it addresses.
 
 ## Traceability
 
-YouTrack task URL and issued ID:
-
-Requirement IDs:
+- YouTrack task ID / URL:
+- Project Plan stage:
 
 ## Validation
 
-Checks performed and results:
+- Platform tested (Windows / macOS):
+- Checks performed (`python scripts/check_materials.py`, `pytest`, manual UI check):
+- Known limitations:
 
-Known limitations:
+## Review Checklist
 
-## Review
-
-Request another team member's substantive review. An open PR is not approval.
+- [ ] No secrets (`.env`, API keys) or large raw datasets committed
+- [ ] Cross-platform safe (`pathlib.Path`, `encoding="utf-8"`, `LF` line endings)
+- [ ] Requested substantive review from the other team member

@@ -1,28 +1,68 @@
-"""Validate local document targets and required checkpoint artifacts."""
-from pathlib import Path
+"""Validate required ChurnSight ML artifacts, Markdown links, and notebook integrity."""
+from __future__ import annotations
+
 import json
 import re
+from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
-errors = []
-for name in ("context", "use-cases", "components"):
-    for ext in ("svg", "puml", "png"):
-        if not (root / "diagrams" / f"{name}.{ext}").is_file():
-            errors.append(f"Missing diagram: {name}.{ext}")
-for md in root.rglob("*.md"):
-    for target in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', md.read_text(encoding="utf-8")):
-        if target.startswith(("http:", "https:", "#", "mailto:")):
-            continue
-        path = target.split("#")[0]
-        if path and not (md.parent / path).exists():
-            errors.append(f"Broken local link in {md.relative_to(root)}: {target}")
-tasks = json.loads((root / "management/backlog.json").read_text(encoding="utf-8"))
-for task in tasks["tasks"]:
-    for key in ("summary", "priority", "due_date", "proposed_responsible", "outcome", "acceptance_criteria"):
-        if not task.get(key):
-            errors.append(f"Incomplete task {task.get('local_key')}: {key}")
-if errors:
-    raise SystemExit("\n".join(errors))
-print(f"PASS: required diagrams, Markdown links and {len(tasks['tasks'])} prepared task records")
-print("This check does not establish user research, supervisor review or YouTrack completion.")
+ROOT = Path(__file__).resolve().parents[1]
 
+REQUIRED_FILES = [
+    "README.md",
+    "CONTRIBUTING.md",
+    "requirements.txt",
+    ".gitignore",
+    ".gitattributes",
+    ".env.example",
+    ".github/pull_request_template.md",
+    "prototip.html",
+    "docs/UNIFIED_CONCEPT.md",
+    "docs/PROJECT_PLAN.md",
+    "docs/original/ChurnSight_ML_Original_Concept.docx",
+    "docs/research/Model_Selection_Benchmark_Report.docx",
+    "docs/research/IEEE_Paper_Churn_Benchmark.docx",
+    "notebooks/churn_benchmark.ipynb",
+]
+
+
+def main() -> None:
+    errors: list[str] = []
+
+    for rel in REQUIRED_FILES:
+        if not (ROOT / rel).is_file():
+            errors.append(f"Missing required file: {rel}")
+
+    # Validate local Markdown links
+    md_files = sorted(ROOT.rglob("*.md"))
+    for md in md_files:
+        text = md.read_text(encoding="utf-8")
+        for target in re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+            if target.startswith(("http:", "https:", "#", "mailto:")):
+                continue
+            path_part = target.split("#")[0].strip()
+            if path_part and not (md.parent / path_part).exists():
+                errors.append(
+                    f"Broken local link in {md.relative_to(ROOT).as_posix()}: {target}"
+                )
+
+    # Validate notebook JSON structure
+    nb_path = ROOT / "notebooks/churn_benchmark.ipynb"
+    if nb_path.is_file():
+        try:
+            nb = json.loads(nb_path.read_text(encoding="utf-8"))
+            if "cells" not in nb or not isinstance(nb["cells"], list) or not nb["cells"]:
+                errors.append("Notebook notebooks/churn_benchmark.ipynb has no cells")
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in notebooks/churn_benchmark.ipynb: {exc}")
+
+    if errors:
+        raise SystemExit("\n".join(errors))
+
+    print(
+        f"PASS: {len(REQUIRED_FILES)} required artifacts, "
+        f"{len(md_files)} Markdown files, and benchmark notebook verified."
+    )
+
+
+if __name__ == "__main__":
+    main()

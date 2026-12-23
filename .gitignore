@@ -1,33 +1,36 @@
-# Unity generated files
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-[Uu]ser[Ss]ettings/
-.vs/
-*.csproj
-*.sln
-*.user
-# Python and local environments
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
 .venv/
 venv/
+env/
 .pytest_cache/
-# Secrets, private study records and local logs
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment & secrets
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-secrets/
-data/raw/
-data/consent/
-data/participants/
-telemetry/
-*.log
-# Operating system files
+
+# Generated ML runs, artifacts, databases, and raw datasets
+Churn_Repeated_5seeds/
+*.joblib
+*.db
+*.sqlite3
+WA_Fn-UseC_-Telco-Customer-Churn.csv
+
+# OS & IDE (macOS & Windows)
 .DS_Store
+._*
 Thumbs.db
+desktop.ini
+.vscode/
+.idea/
