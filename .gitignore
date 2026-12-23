@@ -20,12 +20,20 @@ env/
 .env.*
 !.env.example
 
-# Generated ML runs, artifacts, databases, and raw datasets
+# Generated ML runs, temporary artifacts, databases, and raw datasets
 Churn_Repeated_5seeds/
 *.joblib
+!models/**/*.joblib
 *.db
 *.sqlite3
 WA_Fn-UseC_-Telco-Customer-Churn.csv
+
+# Temporary design-review artifacts (keep .impeccable/design.json and .impeccable/surfaces/)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/reference/
+.impeccable/config.local.json
 
 # OS & IDE (macOS & Windows)
 .DS_Store

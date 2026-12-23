@@ -21,7 +21,7 @@
 - Отчёт о выборе модели (25 прогонов): [`docs/research/Model_Selection_Benchmark_Report.docx`](research/Model_Selection_Benchmark_Report.docx)
 - Черновик научной статьи IEEE: [`docs/research/IEEE_Paper_Churn_Benchmark.docx`](research/IEEE_Paper_Churn_Benchmark.docx)
 - Воспроизводимый ноутбук эксперимента: [`notebooks/churn_benchmark.ipynb`](../notebooks/churn_benchmark.ipynb)
-- Интерактивный прототип (v1): [`prototip.html`](../prototip.html)
+- Интерактивный веб-интерфейс (v2.0): [`frontend/index.html`](../frontend/index.html)
 
 ---
 

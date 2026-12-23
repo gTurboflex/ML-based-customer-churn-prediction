@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnSight ML v2.0 — Customer Churn & 12-Month Forecast</title>
+  <style>
+    /* Self-hosted variable WOFF2 fonts (offline Latin + Cyrillic + Kazakh parity) */
+    @font-face {
+      font-family: "Golos Text";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/golos-text-cyrillic-ext.woff2") format("woff2");
+      unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+    }
+    @font-face {
+      font-family: "Golos Text";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/golos-text-cyrillic.woff2") format("woff2");
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "Golos Text";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/golos-text-latin-ext.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Golos Text";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/golos-text-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/jetbrains-mono-cyrillic-ext.woff2") format("woff2");
+      unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/jetbrains-mono-cyrillic.woff2") format("woff2");
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    /* Dark Theme (Default) — Graphite Console */
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-ground: #0D1117;
+      --bg-panel: #151A22;
+      --bg-elevated: #1B212B;
+      --bg-hover: #232B38;
+      --bg-input: #0B0F14;
+      --border-seam: #262C36;
+      --border-subtle: #1D232C;
+      --border-strong: #37404E;
+
+      --text-primary: #E6EDF3;
+      --text-secondary: #B1BAC4;
+      --text-muted: #8B949E;
+      --placeholder: #8B949E;
+
+      --accent-keyword: #79C0FF;
+      --accent-primary-bg: #1A5FD0;
+      --accent-primary-soft: rgba(121, 192, 255, 0.11);
+      --accent-primary-border: #388BFD;
+
+      --accent-string: #56D364;
+      --accent-string-soft: rgba(86, 211, 100, 0.11);
+      --accent-string-border: #23592E;
+
+      --accent-number: #C678DD;
+      --accent-number-soft: rgba(198, 120, 221, 0.12);
+      --accent-number-border: #553563;
+
+      --accent-warn: #E3B341;
+      --accent-warn-soft: rgba(227, 179, 65, 0.11);
+      --accent-warn-border: #6E541A;
+      --pane-warn-bg: rgba(227, 179, 65, 0.045);
+
+      --accent-danger: #F85149;
+      --accent-danger-soft: rgba(248, 81, 73, 0.11);
+      --accent-danger-border: #6E2D2C;
+
+      --chart-grid: #1D232C;
+      --chart-dot: #262C36;
+      --chart-line-ok: #79C0FF;
+      --chart-band-ok: rgba(121, 192, 255, 0.12);
+      --chart-line-danger: #F85149;
+      --chart-band-danger: rgba(248, 81, 73, 0.11);
+      --chart-base-line: #8B949E;
+      --chart-point-fill: #0D1117;
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B949E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      --scrollbar-thumb: #30363D;
+    }
+
+    /* Light Theme — Purpose-Built Daylight Analytical Console (not inverted) */
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-ground: #F6F8FA;
+      --bg-panel: #FFFFFF;
+      --bg-elevated: #F0F3F6;
+      --bg-hover: #E6ECF2;
+      --bg-input: #FFFFFF;
+      --border-seam: #D0D7DE;
+      --border-subtle: #E6EBF1;
+      --border-strong: #AFB8C1;
+
+      --text-primary: #1F2328;
+      --text-secondary: #424A53;
+      --text-muted: #57606A;
+      --placeholder: #57606A;
+
+      --accent-keyword: #0969DA;
+      --accent-primary-bg: #0969DA;
+      --accent-primary-soft: rgba(9, 105, 218, 0.09);
+      --accent-primary-border: #0969DA;
+
+      --accent-string: #1A7F37;
+      --accent-string-soft: rgba(26, 127, 55, 0.09);
+      --accent-string-border: #4AC26B;
+
+      --accent-number: #8250DF;
+      --accent-number-soft: rgba(130, 80, 223, 0.08);
+      --accent-number-border: #C297FF;
+
+      --accent-warn: #9A6700;
+      --accent-warn-soft: rgba(212, 167, 44, 0.14);
+      --accent-warn-border: #D4A72C;
+      --pane-warn-bg: rgba(212, 167, 44, 0.07);
+
+      --accent-danger: #CF222E;
+      --accent-danger-soft: rgba(207, 34, 46, 0.08);
+      --accent-danger-border: #E5989B;
+
+      --chart-grid: #E6EBF1;
+      --chart-dot: #D0D7DE;
+      --chart-line-ok: #0969DA;
+      --chart-band-ok: rgba(9, 105, 218, 0.11);
+      --chart-line-danger: #CF222E;
+      --chart-band-danger: rgba(207, 34, 46, 0.10);
+      --chart-base-line: #6E7781;
+      --chart-point-fill: #FFFFFF;
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2357606A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      --scrollbar-thumb: #C1C9D2;
+    }
+
+    :root {
+      /* Simple, calm, clean sans across the entire interface; monospace strictly for JSON code */
+      --font-sans: 'Golos Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      --font-code: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --radius: 4px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    ::selection {
+      background: var(--accent-primary-soft);
+      color: var(--text-primary);
+    }
+
+    html {
+      scrollbar-color: var(--scrollbar-thumb) var(--bg-ground);
+      scrollbar-width: thin;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--bg-ground);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-keyword);
+      outline-offset: 2px;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-font {
+      font-family: var(--font-code);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Console Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 50px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-seam);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-ground);
+      color: var(--accent-keyword);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-ver {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border-seam);
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+
+    .scenario-tabs {
+      display: inline-flex;
+      background: var(--bg-ground);
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .scenario-tab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .scenario-tab.active {
+      background: var(--bg-panel);
+      border-color: var(--accent-primary-border);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .alpha-tag {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-keyword);
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      background: var(--bg-ground);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+
+    .status-btn:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-string);
+      flex-shrink: 0;
+    }
+    .status-dot.offline { background: var(--accent-warn); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      background: var(--bg-ground);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .theme-btn:hover { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--text-primary); }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-ground);
+    }
+
+    .lang-btn {
+      border: none;
+      border-right: 1px solid var(--border-seam);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      cursor: pointer;
+      transition: background 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .lang-btn:last-child { border-right: none; }
+    .lang-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .lang-btn.active { background: var(--accent-primary-bg); color: #FFFFFF; }
+
+    /* Main Seam-Tiled Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 510px minmax(0, 1fr);
+    }
+
+    /* Left Parameter Rail */
+    .rail {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-seam);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-seam);
+      transition: background 180ms var(--ease);
+    }
+
+    .pane:last-child { border-bottom: none; }
+    .pane.state-warn { background: var(--pane-warn-bg); }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pane-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .field-stamp {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .pane.state-ai .field-stamp.stamp-ai {
+      display: inline-block;
+      color: var(--accent-string);
+      background: var(--accent-string-soft);
+      border-color: var(--accent-string-border);
+    }
+
+    .pane.state-warn .field-stamp.stamp-warn {
+      display: inline-block;
+      color: var(--accent-warn);
+      background: var(--accent-warn-soft);
+      border-color: var(--accent-warn-border);
+    }
+
+    /* Collapsible Smart Fill Pane */
+    .smart-toggle-btn {
+      border: 1px solid var(--border-seam);
+      background: var(--bg-ground);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .smart-toggle-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    .smart-compact-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .smart-input-line {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      caret-color: var(--accent-keyword);
+      resize: none;
+      height: 36px;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: height 180ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .pane-smart.expanded .smart-input-line {
+      height: 76px;
+      overflow: auto;
+      white-space: normal;
+      resize: vertical;
+    }
+
+    .smart-input-line::placeholder { color: var(--placeholder); }
+    .smart-input-line:focus { border-color: var(--accent-primary-border); outline: none; }
+
+    .smart-extra { display: none; margin-top: 8px; }
+    .pane-smart.expanded .smart-extra { display: block; }
+
+    .preset-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .preset-btn {
+      border: 1px solid var(--border-seam);
+      background: var(--bg-ground);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease), background 140ms var(--ease);
+    }
+
+    .preset-btn:hover { border-color: var(--border-strong); color: var(--text-primary); background: var(--bg-elevated); }
+
+    .btn-primary {
+      border: 1px solid var(--accent-primary-border);
+      background: var(--accent-primary-soft);
+      color: var(--accent-keyword);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 0 13px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .btn-primary:hover { background: var(--accent-primary-bg); color: #FFFFFF; border-color: var(--accent-primary-bg); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+    .btn-secondary:hover { border-color: var(--accent-keyword); background: var(--bg-hover); }
+
+    .btn-danger-dashed {
+      border: 1px dashed var(--accent-danger-border);
+      background: transparent;
+      color: var(--accent-danger);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .btn-danger-dashed:hover,
+    .btn-danger-dashed:focus-visible { background: var(--accent-danger-soft); border-color: var(--accent-danger); }
+
+    .parse-summary {
+      display: none;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      background: var(--bg-ground);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .parse-summary.visible { display: block; }
+    .parse-summary .ok { color: var(--accent-string); font-weight: 600; }
+    .parse-summary .warn { color: var(--accent-warn); font-weight: 600; }
+
+    @keyframes pulseLine { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+    .parse-loading {
+      display: none;
+      margin-top: 8px;
+      height: 24px;
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-seam);
+      animation: pulseLine 0.9s infinite ease-in-out;
+    }
+    .parse-loading.visible { display: block; }
+
+    /* Structured Field Controls */
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .cell-btn {
+      border: 1px solid var(--border-seam);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 4px;
+      border-radius: var(--radius);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+      line-height: 1.25;
+    }
+
+    .cell-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .cell-btn.selected {
+      border-color: var(--accent-primary-border);
+      background: var(--accent-primary-soft);
+      color: var(--accent-keyword);
+      font-weight: 600;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .sub-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .seg-control {
+      display: flex;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-ground);
+    }
+
+    .seg-opt {
+      flex: 1;
+      border: none;
+      border-right: 1px solid var(--border-seam);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 5px;
+      cursor: pointer;
+      transition: background 140ms var(--ease), color 140ms var(--ease);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .seg-opt:last-child { border-right: none; }
+    .seg-opt:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .seg-opt.selected { background: var(--accent-primary-soft); color: var(--accent-keyword); font-weight: 600; }
+
+    .input-pair { display: flex; gap: 6px; }
+
+    .num-input, .select-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      padding: 6px 9px;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      width: 100%;
+      caret-color: var(--accent-keyword);
+      transition: border-color 140ms var(--ease);
+    }
+
+    .num-input:focus, .select-input:focus { border-color: var(--accent-primary-border); outline: none; }
+    .pane.state-warn .num-input { border-color: var(--accent-warn-border); }
+
+    .select-input {
+      width: 64px;
+      flex-shrink: 0;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 6px 24px 6px 10px;
+      text-align: left;
+      background-image: var(--select-chevron);
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip-btn {
+      border: 1px solid var(--border-seam);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .chip-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .chip-btn.selected { border-color: var(--accent-string-border); background: var(--accent-string-soft); color: var(--accent-string); font-weight: 600; }
+    .chip-btn.selected.tone-primary { border-color: var(--accent-primary-border); background: var(--accent-primary-soft); color: var(--accent-keyword); }
+    .chip-btn.selected.tone-danger { border-color: var(--accent-danger-border); background: var(--accent-danger-soft); color: var(--accent-danger); }
+    .chip-btn.selected.tone-warn { border-color: var(--accent-warn-border); background: var(--accent-warn-soft); color: var(--accent-warn); }
+
+    /* Optional CSV Strip */
+    .csv-strip {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-ground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .csv-strip.hidden { display: none; }
+    .csv-strip.loaded { border-color: var(--accent-string-border); border-style: solid; }
+    .csv-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+    .csv-meta strong { display: block; color: var(--text-primary); font-size: 12px; font-weight: 600; }
+
+    /* Right Analytical Canvas */
+    .canvas {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-ground);
+      min-width: 0;
+    }
+
+    /* 3-Cell Seam KPI Bar — Churn Primary + Inflow/Net Balance + M12 Revenue */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr 1fr;
+      border-bottom: 1px solid var(--border-seam);
+      background: var(--bg-panel);
+    }
+
+    .kpi-cell {
+      padding: 15px 22px;
+      border-right: 1px solid var(--border-seam);
+      min-width: 0;
+    }
+    .kpi-cell:last-child { border-right: none; }
+
+    .kpi-k {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-v {
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .kpi-s {
+      font-size: 12px;
+      margin-top: 4px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-rows {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .flow-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-line.total {
+      margin-top: 3px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .c-ok { color: var(--accent-string); }
+    .c-warn { color: var(--accent-warn); }
+    .c-danger { color: var(--accent-danger); }
+    .c-key { color: var(--accent-keyword); }
+
+    /* Flush Chart Band */
+    .chart-band {
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--border-seam);
+      background: var(--bg-ground);
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .leg-swatch { width: 14px; height: 2px; background: var(--accent-keyword); }
+    .leg-swatch.dashed { background: transparent; border-top: 2px dashed var(--text-muted); height: 0; }
+    .leg-swatch.band { width: 12px; height: 9px; background: var(--chart-band-ok); border: 1px solid var(--accent-primary-border); }
+
+    .chart-plot-wrap { position: relative; overflow: hidden; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      z-index: 10;
+      min-width: 170px;
+    }
+
+    .chart-tooltip.visible { display: block; }
+    .tt-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 2px; }
+    .tt-k { color: var(--text-muted); }
+
+    /* Flush What-If Control Band (Smart non-duplicating levers) */
+    .whatif-band {
+      padding: 13px 24px;
+      border-bottom: 1px solid var(--border-seam);
+      background: var(--bg-panel);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "meta reset"
+        "slider reset"
+        "toggles toggles";
+      gap: 8px 16px;
+      align-items: center;
+    }
+
+    .whatif-meta {
+      grid-area: meta;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .slider-wrap {
+      grid-area: slider;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+      max-width: 560px;
+    }
+
+    .whatif-toggles-row {
+      grid-area: toggles;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .whatif-empty-hint {
+      font-size: 12px;
+      color: var(--accent-string);
+      font-weight: 500;
+    }
+
+    input[type="range"].console-range {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      background: var(--border-seam);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].console-range::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--border-seam);
+      border-radius: 2px;
+    }
+
+    input[type="range"].console-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border-radius: 3px;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-keyword);
+      cursor: pointer;
+      transition: background 140ms var(--ease);
+    }
+
+    input[type="range"].console-range::-webkit-slider-thumb:hover { background: var(--accent-primary-bg); }
+
+    input[type="range"].console-range::-moz-range-track { height: 4px; background: var(--border-seam); border-radius: 2px; }
+    input[type="range"].console-range::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 3px; background: var(--bg-panel); border: 2px solid var(--accent-keyword); cursor: pointer;
+    }
+
+    .wi-toggle {
+      border: 1px solid var(--border-seam);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .wi-toggle:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .wi-toggle.on { border-color: var(--accent-string-border); background: var(--accent-string-soft); color: var(--accent-string); font-weight: 600; }
+
+    .whatif-reset-zone {
+      grid-area: reset;
+      padding-left: 16px;
+      border-left: 1px solid var(--border-seam);
+      justify-self: end;
+      align-self: center;
+    }
+
+    /* Bottom Split: XAI Drivers + Recommendations */
+    .bottom-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+
+    .bottom-pane {
+      padding: 18px 24px 20px;
+      border-right: 1px solid var(--border-seam);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .bottom-pane:last-child { border-right: none; }
+
+    .xai-table { display: flex; flex-direction: column; }
+
+    .xai-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) 128px 56px;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .xai-row:last-child { border-bottom: none; }
+    .xai-name { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
+
+    .zero-axis {
+      position: relative;
+      height: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 2px;
+    }
+
+    .zero-axis::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .axis-bar {
+      position: absolute;
+      top: 2px;
+      height: 6px;
+      border-radius: 1px;
+      transition: width 200ms var(--ease);
+    }
+    .axis-bar.pos { left: 50%; background: var(--accent-danger); }
+    .axis-bar.neg { right: 50%; background: var(--accent-string); }
+
+    .xai-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .xai-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .rec-list { display: flex; flex-direction: column; }
+    .rec-row { padding: 9px 0; border-bottom: 1px solid var(--border-subtle); max-width: 68ch; }
+    .rec-row:last-child { border-bottom: none; }
+    .rec-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+    .rec-body { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+
+    .json-details {
+      margin-top: 14px;
+      border: 1px solid var(--border-seam);
+      border-radius: var(--radius);
+      background: var(--bg-input);
+    }
+
+    .json-details summary {
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-number);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      list-style: none;
+      user-select: none;
+    }
+    .json-details summary::-webkit-details-marker { display: none; }
+
+    .json-details pre {
+      margin: 0;
+      padding: 12px;
+      border-top: 1px solid var(--border-seam);
+      font-family: var(--font-code);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      max-height: 240px;
+    }
+
+    .badge-inline {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--border-seam);
+      background: var(--bg-ground);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-inline.model { color: var(--accent-string); border-color: var(--accent-string-border); background: var(--accent-string-soft); }
+    .badge-inline.offline { color: var(--accent-warn); border-color: var(--accent-warn-border); background: var(--accent-warn-soft); }
+    .badge-inline.json { color: var(--accent-number); border-color: var(--accent-number-border); background: var(--accent-number-soft); }
+
+    @media (max-width: 1140px) {
+      .workspace { grid-template-columns: 1fr; }
+      .rail { border-right: none; border-bottom: 1px solid var(--border-seam); }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .bottom-pane { border-right: none; border-bottom: 1px solid var(--border-seam); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { position: static; padding: 10px 14px; gap: 10px; }
+      .brand-ver { display: none; }
+      .pane { padding: 13px 14px; }
+      .sector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .kpi-bar { grid-template-columns: 1fr; }
+      .kpi-cell { border-right: none; border-bottom: 1px solid var(--border-seam); padding: 13px 14px; }
+      .kpi-cell:last-child { border-bottom: none; }
+      .chart-band, .whatif-band, .bottom-pane { padding: 14px; }
+      .whatif-band {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "meta"
+          "slider"
+          "toggles"
+          "reset";
+        gap: 10px;
+      }
+      .slider-wrap { max-width: none; }
+      .whatif-reset-zone {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid var(--border-seam);
+        padding-top: 10px;
+        width: 100%;
+        justify-self: stretch;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .xai-row { grid-template-columns: minmax(110px, 1fr) 88px 52px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </div>
+      <span class="brand-name">ChurnSight ML</span>
+      <span class="brand-ver">LogReg L2 · ROC-AUC 0.8447</span>
+    </div>
+
+    <div class="scenario-tabs" role="tablist" aria-label="Сценарий расчёта">
+      <button type="button" role="tab" aria-selected="true" class="scenario-tab active" data-scenario="established">
+        <span data-i18n="scEstablished">Сценарий 2: Бизнес с базой</span>
+        <span class="alpha-tag">α=0.75</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" class="scenario-tab" data-scenario="coldstart">
+        <span data-i18n="scColdstart">Сценарий 1: Cold-Start</span>
+        <span class="alpha-tag">α=0.45</span>
+      </button>
+    </div>
+
+    <div class="topbar-controls">
+      <button type="button" id="ai-mode-btn" class="status-btn">
+        <span id="ai-mode-dot" class="status-dot"></span>
+        <span id="ai-mode-text">Gemini 2.5 Flash: Online</span>
+      </button>
+
+      <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="Переключить тему">
+        <svg id="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span id="theme-label" data-i18n="themeLight">Светлая</span>
+      </button>
+
+      <div class="lang-group" role="group" aria-label="Язык интерфейса">
+        <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="kz">KZ</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- LEFT RAIL: Collapsible AI Smart Fill + 7 Structured Parameters -->
+    <aside class="rail" aria-label="Параметры бизнеса">
+
+      <!-- Collapsible AI Smart Fill Pane -->
+      <section class="pane pane-smart" id="pane-smart">
+        <div class="pane-head">
+          <span class="pane-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span data-i18n="smartTitle">AI Smart Fill</span>
+          </span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge-inline json">Текст → JSON</span>
+            <button type="button" id="smart-toggle-btn" class="smart-toggle-btn" aria-expanded="false" data-i18n="smartExpand">Примеры</button>
+          </div>
+        </div>
+
+        <div class="smart-compact-row">
+          <textarea id="smart-input" class="smart-input-line" data-i18n-placeholder="smartPlaceholder" placeholder="Опишите бизнес в 1–2 предложениях..."></textarea>
+          <button type="button" id="smart-parse-btn" class="btn-primary">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="smart-btn-label" data-i18n="smartBtn">Распознать</span>
+          </button>
+        </div>
+
+        <div class="smart-extra" id="smart-extra">
+          <div class="preset-strip">
+            <button type="button" class="preset-btn" data-preset="pcclub" data-i18n="prPcclub">ПК-клуб</button>
+            <button type="button" class="preset-btn" data-preset="coffee" data-i18n="prCoffee">Кофейня (стартап)</button>
+            <button type="button" class="preset-btn" data-preset="fmcg" data-i18n="prFmcg">Производство</button>
+            <button type="button" class="preset-btn" data-preset="saas" data-i18n="prSaas">Онлайн-сервис</button>
+          </div>
+        </div>
+
+        <div id="parse-loading" class="parse-loading" aria-hidden="true"></div>
+        <div id="parse-summary" class="parse-summary" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Field 1: Business Sector -->
+      <section class="pane" id="pane-1">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f1Label">Сфера бизнеса</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="sector-grid" id="sector-options">
+          <button type="button" class="cell-btn selected" data-sector="coffee" data-i18n="secCoffee">Кофейни / Фастфуд</button>
+          <button type="button" class="cell-btn" data-sector="entertainment" data-i18n="secEnt">Развлечения / ПК-клуб</button>
+          <button type="button" class="cell-btn" data-sector="production" data-i18n="secProd">Производство / FMCG</button>
+          <button type="button" class="cell-btn" data-sector="services" data-i18n="secServ">Сфера услуг</button>
+          <button type="button" class="cell-btn" data-sector="online" data-i18n="secOnline">Онлайн-сервис</button>
+        </div>
+      </section>
+
+      <!-- Field 2: Team Scale & Business Age -->
+      <section class="pane" id="pane-2">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f2Label">Масштаб команды и возраст</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="two-col">
+          <div>
+            <span class="sub-label" data-i18n="staffLabel">Штат сотрудников</span>
+            <div class="seg-control" id="staff-options">
+              <button type="button" class="seg-opt" data-staff="1-5">1–5</button>
+              <button type="button" class="seg-opt selected" data-staff="6-20">6–20</button>
+              <button type="button" class="seg-opt" data-staff="21-100">21–100</button>
+              <button type="button" class="seg-opt" data-staff="100+">100+</button>
+            </div>
+          </div>
+          <div>
+            <span class="sub-label" data-i18n="ageLabel">Время на рынке</span>
+            <div class="seg-control" id="age-options">
+              <button type="button" class="seg-opt" data-age="launch" data-i18n="age0">Старт</button>
+              <button type="button" class="seg-opt" data-age="<1" data-i18n="age1">&lt;1 г</button>
+              <button type="button" class="seg-opt selected" data-age="1-3" data-i18n="age2">1–3 г</button>
+              <button type="button" class="seg-opt" data-age="3+" data-i18n="age3">3+ г</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Field 3: Revenue, Sector-Adaptive Unit Price & Market Price Position -->
+      <section class="pane" id="pane-3">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f3Label">Выручка, чек и цена к рынку</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="two-col" style="margin-bottom:9px;">
+          <div>
+            <label for="revenue-input" class="sub-label">
+              <span data-i18n="revLabel">Выручка / мес</span>
+              <span id="rev-fmt" class="tnum" style="color:var(--text-muted);font-size:11.5px;">4 500 000 ₸</span>
+            </label>
+            <div class="input-pair">
+              <input type="number" id="revenue-input" class="num-input" value="4500000" min="50000" step="100000" />
+              <select id="currency-select" class="select-input" aria-label="Валюта">
+                <option value="₸" selected>₸</option>
+                <option value="$">$</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="check-input" class="sub-label">
+              <span id="check-dynamic-label">Средний чек заказа</span>
+              <span id="check-fmt" class="tnum" style="color:var(--text-muted);font-size:11.5px;">2 200 ₸</span>
+            </label>
+            <input type="number" id="check-input" class="num-input" value="2200" min="100" step="100" />
+          </div>
+        </div>
+        <div>
+          <span class="sub-label" data-i18n="pricePosLabel">Позиция цены относительно конкурентов</span>
+          <div class="seg-control" id="price-options">
+            <button type="button" class="seg-opt" data-price="below" data-i18n="prBelow">Ниже рынка</button>
+            <button type="button" class="seg-opt selected" data-price="market" data-i18n="prMarket">В рынке</button>
+            <button type="button" class="seg-opt" data-price="above" data-i18n="prAbove">Выше рынка</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Field 4: Retention Model + Optional CSV (Layer 1) -->
+      <section class="pane" id="pane-4">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f4Label">Тип удержания и покупок</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="chip-wrap" id="retention-options">
+          <button type="button" class="chip-btn tone-danger" data-retention="onetime" data-i18n="retOnetime">Разовые визиты</button>
+          <button type="button" class="chip-btn tone-primary selected" data-retention="repeat" data-i18n="retRepeat">Постоянные клиенты</button>
+          <button type="button" class="chip-btn" data-retention="loyalty_club" data-i18n="retClub">Программа постоянных клиентов</button>
+          <button type="button" class="chip-btn" data-retention="subscription" data-i18n="retSub">Подписка / Абонемент</button>
+        </div>
+
+        <div class="csv-strip" id="csv-strip">
+          <div class="csv-meta">
+            <strong data-i18n="csvTitle">CSV клиентской базы (Слой 1 · Micro)</strong>
+            <span id="csv-status" data-i18n="csvEmpty">Опционально — подключите выгрузку для точного портфельного оттока.</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" id="csv-load-btn" class="btn-secondary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span data-i18n="csvDemoBtn">Демо-CSV (320)</span>
+            </button>
+            <button type="button" id="csv-clear-btn" class="btn-danger-dashed" style="display:none;" data-i18n="csvClearBtn">Отключить</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Field 5: Marketing Channels -->
+      <section class="pane" id="pane-5">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f5Label">Каналы привлечения и маркетинга</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="chip-wrap" id="channel-options">
+          <button type="button" class="chip-btn selected" data-channel="social" data-i18n="chSocial">Соцсети и таргет</button>
+          <button type="button" class="chip-btn" data-channel="influencers" data-i18n="chInf">Инфлюенсеры / Амбассадоры</button>
+          <button type="button" class="chip-btn" data-channel="loyalty" data-i18n="chLoyalty">Бонусы / Кэшбэк CRM</button>
+          <button type="button" class="chip-btn selected" data-channel="offline" data-i18n="chOffline">Офлайн-акции и скидки</button>
+          <button type="button" class="chip-btn" data-channel="messaging" data-i18n="chMsg">Рассылки и онбординг</button>
+        </div>
+      </section>
+
+      <!-- Field 6: Marketing Budget -->
+      <section class="pane" id="pane-6">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f6Label">Бюджет на маркетинг</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="two-col" style="align-items:end;">
+          <div>
+            <label for="budget-input" class="sub-label">
+              <span><span data-i18n="budLabel">В месяц</span> (<span id="budget-pct" class="tnum">8.0%</span>)</span>
+              <span id="bud-fmt" class="tnum" style="color:var(--text-muted);font-size:11.5px;">360 000 ₸</span>
+            </label>
+            <input type="number" id="budget-input" class="num-input" value="360000" min="0" step="20000" />
+          </div>
+          <div>
+            <span class="sub-label" data-i18n="budNormLabel">К норме ниши</span>
+            <div class="seg-control" id="budget-presets">
+              <button type="button" class="seg-opt" data-bratio="0.65" data-i18n="budLow">Ниже</button>
+              <button type="button" class="seg-opt selected" data-bratio="1.0" data-i18n="budMid">Норма</button>
+              <button type="button" class="seg-opt" data-bratio="1.35" data-i18n="budHigh">Выше</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Field 7: Service Quality & Team Stability -->
+      <section class="pane" id="pane-7">
+        <div class="pane-head">
+          <span class="pane-label" data-i18n="f7Label">Качество сервиса и стабильность команды</span>
+          <span class="field-stamp stamp-ai" data-i18n="stampAi">Заполнено AI</span>
+          <span class="field-stamp stamp-warn" data-i18n="stampWarn">Уточнить</span>
+        </div>
+        <div class="chip-wrap" id="service-options">
+          <button type="button" class="chip-btn selected" data-service="high" data-i18n="srvHigh">Стабильно высокий (4.6+/5)</button>
+          <button type="button" class="chip-btn tone-warn" data-service="medium" data-i18n="srvMid">Средняя стабильность</button>
+          <button type="button" class="chip-btn tone-danger" data-service="low" data-i18n="srvLow">Текучка персонала / жалобы</button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT CANVAS: Primary Churn KPI + Inflow/Net Balance + M12 Revenue + Chart + Smart What-If -->
+    <section class="canvas" aria-label="Результаты моделирования">
+
+      <!-- 3-Cell Seam KPI Bar -->
+      <div class="kpi-bar">
+        <!-- Cell 1: Primary Headline — Annual Churn -->
+        <div class="kpi-cell">
+          <div class="kpi-k">
+            <span data-i18n="kpiChurn">Прогноз годового оттока</span>
+            <span class="badge-inline model">LogReg L2</span>
+          </div>
+          <div class="kpi-v" id="kpi-churn">−21.9%</div>
+          <div class="kpi-s" id="kpi-risk-tier">Средний риск сегмента</div>
+        </div>
+
+        <!-- Cell 2: Complementary Customer Flow (Churn vs Inflow -> Net Balance) -->
+        <div class="kpi-cell">
+          <div class="kpi-k">
+            <span data-i18n="kpiFlow">Баланс клиентской базы (год)</span>
+            <span class="tnum" id="kpi-alpha-label" style="color:var(--text-muted);font-weight:500;">α = 0.75 · пример</span>
+          </div>
+          <div class="flow-rows">
+            <div class="flow-line">
+              <span style="color:var(--text-muted);" data-i18n="flowChurn">Годовой отток:</span>
+              <span id="flow-churn-val" class="c-danger" style="font-weight:600;">−21.9%</span>
+            </div>
+            <div class="flow-line">
+              <span style="color:var(--text-muted);" data-i18n="flowInflow">Ожидаемый приток (маркетинг):</span>
+              <span id="flow-inflow-val" class="c-ok" style="font-weight:600;">+16.1%</span>
+            </div>
+            <div class="flow-line total">
+              <span data-i18n="flowNet">Итог по базе:</span>
+              <span id="flow-net-val" class="c-danger">−5.8%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cell 3: M12 Revenue & Peer Context -->
+        <div class="kpi-cell">
+          <div class="kpi-k">
+            <span data-i18n="kpiM12">Прогноз выручки M12</span>
+            <span class="tnum" style="color:var(--text-muted);font-weight:500;">Top-15 · 90% CI</span>
+          </div>
+          <div class="kpi-v" id="kpi-m12">4.24M ₸</div>
+          <div class="kpi-s" id="kpi-m12-delta">−5.8% к M1 · cos 0.92</div>
+        </div>
+      </div>
+
+      <!-- Flush 12-Month Trajectory Chart Band -->
+      <div class="chart-band">
+        <div class="section-head">
+          <span class="pane-label" data-i18n="chartTitle">12-месячная траектория выручки (M1–M12)</span>
+          <div class="chart-legend">
+            <span class="leg-item"><span id="leg-curr-swatch" class="leg-swatch"></span><span data-i18n="legCurr">Текущий прогноз</span></span>
+            <span class="leg-item" id="leg-base-wrap" style="display:none;"><span class="leg-swatch dashed"></span><span data-i18n="legBase">Базовый (до What-If)</span></span>
+            <span class="leg-item"><span id="leg-band-swatch" class="leg-swatch band"></span><span data-i18n="legBand">90% интервал</span></span>
+          </div>
+        </div>
+
+        <div class="chart-plot-wrap" id="chart-frame">
+          <svg id="trajectory-svg" class="chart-svg" viewBox="0 0 760 250" role="img" aria-label="12-month revenue forecast"></svg>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+      </div>
+
+      <!-- Flush Smart What-If Control Band (shows ONLY missing levers!) -->
+      <div class="whatif-band" aria-label="What-If симулятор">
+        <div class="whatif-meta" data-i18n="wiHint">
+          What-If песочница: сравните «Было / Стало» на графике, не меняя вашу текущую анкету слева. Показываются только ещё не подключённые рычаги.
+        </div>
+
+        <div class="slider-wrap">
+          <label for="whatif-budget" class="pane-label" style="white-space:nowrap;" data-i18n="wiBudget">Бюджет на маркетинг</label>
+          <input type="range" id="whatif-budget" class="console-range" min="-40" max="80" step="5" value="0" />
+          <span id="whatif-budget-val" class="tnum c-key" style="min-width:110px;text-align:right;font-size:12.5px;font-weight:700;white-space:nowrap;">0% (360k ₸)</span>
+        </div>
+
+        <div class="whatif-toggles-row" id="whatif-toggles-row"></div>
+
+        <div class="whatif-reset-zone">
+          <button type="button" id="reset-whatif" class="btn-danger-dashed">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span data-i18n="wiReset">Сбросить What-If</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Split: Calibrated XAI Drivers + Grounded Recommendations -->
+      <div class="bottom-grid">
+        <div class="bottom-pane">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span class="pane-label" data-i18n="xaiTitle">Вклад факторов (ось 0%)</span>
+            <span class="tnum" style="font-size:12px;color:var(--text-muted);">w_j · x_j</span>
+          </div>
+          <div class="xai-table" id="driver-list"></div>
+          <p class="xai-note" data-i18n="xaiNote">
+            Иллюстративный прототип по формулам ChurnSight ML v2.0. Красные полосы вправо повышают риск оттока; зелёные влево удерживают клиентов.
+          </p>
+        </div>
+
+        <div class="bottom-pane">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span class="pane-label" data-i18n="recTitle">Рекомендации по данным ML</span>
+            <span id="rec-source-badge" class="badge-inline model">Gemini 2.5 Flash · JSON</span>
+          </div>
+          <div class="rec-list" id="rec-list"></div>
+
+          <details class="json-details">
+            <summary>
+              <span data-i18n="jsonSummary">Инспектор JSON-метаданных (ML → Gemini API)</span>
+              <span class="code-font" style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;">read-only</span>
+            </summary>
+            <pre id="json-preview"></pre>
+          </details>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const SECTORS = {
+      coffee:        { baseChurn: 24.0, normPct: 0.08, defaultCheck: 2200,  gamma: 0.52, beta: 0.145, seasonality: [0.95,0.94,0.98,1.01,1.04,1.06,1.05,1.03,1.02,1.00,0.97,1.05] },
+      entertainment: { baseChurn: 27.5, normPct: 0.10, defaultCheck: 1500,  gamma: 0.55, beta: 0.160, seasonality: [1.06,1.00,0.98,0.96,0.95,1.04,1.08,1.07,0.97,0.98,1.01,1.10] },
+      production:    { baseChurn: 16.5, normPct: 0.07, defaultCheck: 45000, gamma: 0.44, beta: 0.125, seasonality: [0.96,0.97,1.00,1.02,1.04,1.05,1.05,1.03,1.00,0.99,0.98,1.03] },
+      services:      { baseChurn: 21.0, normPct: 0.08, defaultCheck: 8000,  gamma: 0.48, beta: 0.135, seasonality: [0.97,0.98,1.02,1.03,1.02,1.00,0.98,0.99,1.03,1.02,1.00,1.04] },
+      online:        { baseChurn: 18.5, normPct: 0.12, defaultCheck: 12000, gamma: 0.58, beta: 0.155, seasonality: [1.02,1.01,1.01,1.00,0.99,0.97,0.96,0.98,1.04,1.03,1.02,1.01] },
+    };
+
+    const PRESETS = {
+      pcclub: 'У нас ПК-клуб в Астане, 10 сотрудников, работаем 2 года, выручка 5000000 тг в месяц, цена в рынке. Рекламируемся в Instagram и у блогеров, бюджет 450000 тг, но нет программы постоянных клиентов и есть текучка админов.',
+      coffee: 'Планируем открыть новую крафтовую кофейню (стартап с нуля), 5 сотрудников, цена выше рынка, ожидаемая выручка 3200000 тг/мес. Планируем соцсети и программу постоянных клиентов с бонусами, сервис делаем сильный.',
+      fmcg: 'Производство газированных напитков, 45 сотрудников, на рынке более 3 лет, выручка 28000000 тг в месяц, цена ниже рынка. Работают офлайн-акции в ритейле и инфлюенсеры, бюджет 2200000 тг, стабильная команда.',
+      saas: 'Онлайн-сервис по подписке для малого бизнеса, 14 человек, 2 года на рынке, выручка 8500000 тг/мес, цена в рынке. Используем таргет, рассылки и онбординг, бюджет 1100000 тг, стабильная команда.'
+    };
+
+    const TEXT = {
+      ru: {
+        scEstablished: 'Сценарий 2: Бизнес с базой',
+        scColdstart: 'Сценарий 1: Cold-Start',
+        themeLight: 'Светлая', themeDark: 'Тёмная',
+        smartTitle: 'AI Smart Fill', smartExpand: 'Примеры', smartCollapse: 'Свернуть',
+        smartPlaceholder: 'Опишите бизнес в 1–2 предложениях...',
+        smartBtn: 'Распознать', smartBusy: 'Парсинг...',
+        smartEmptyErr: 'Введите описание бизнеса в поле выше или раскройте готовые примеры.',
+        parseOk: (f, m) => `<span class="ok">Распознано ${f}/7</span>${m ? ` · <span class="warn">${m} уточнить вручную</span>` : ' · все поля заполнены'}`,
+        prPcclub: 'ПК-клуб', prCoffee: 'Кофейня (стартап)', prFmcg: 'Производство', prSaas: 'Онлайн-сервис',
+        stampAi: 'Заполнено AI', stampWarn: 'Уточнить',
+        f1Label: 'Сфера бизнеса', f2Label: 'Масштаб команды и возраст', f3Label: 'Выручка, чек и цена к рынку',
+        f4Label: 'Тип удержания и покупок', f5Label: 'Каналы привлечения и маркетинга',
+        f6Label: 'Бюджет на маркетинг', f7Label: 'Качество сервиса и стабильность команды',
+        secCoffee: 'Кофейни / Фастфуд', secEnt: 'Развлечения / ПК-клуб', secProd: 'Производство / FMCG', secServ: 'Сфера услуг', secOnline: 'Онлайн-сервис',
+        checkLabels: {
+          coffee: 'Средний чек заказа',
+          entertainment: 'Цена за час / сессию',
+          production: 'Средний чек партии',
+          services: 'Средний чек визита',
+          online: 'Средний чек / мес (ARPU)'
+        },
+        staffLabel: 'Штат сотрудников', ageLabel: 'Время на рынке', age0: 'Старт', age1: '<1 г', age2: '1–3 г', age3: '3+ г',
+        revLabel: 'Выручка / мес', pricePosLabel: 'Позиция цены относительно конкурентов',
+        prBelow: 'Ниже рынка', prMarket: 'В рынке', prAbove: 'Выше рынка',
+        retOnetime: 'Разовые визиты', retRepeat: 'Постоянные клиенты', retClub: 'Программа постоянных клиентов', retSub: 'Подписка / Абонемент',
+        csvTitle: 'CSV клиентской базы (Слой 1 · Micro)',
+        csvEmpty: 'Опционально — подключите выгрузку для точного портфельного оттока.',
+        csvLoaded: 'Подключён demo_clients.csv (320 аккаунтов) · средний риск LogReg: 26.4%',
+        csvDemoBtn: 'Демо-CSV (320)', csvClearBtn: 'Отключить',
+        chSocial: 'Соцсети и таргет', chInf: 'Инфлюенсеры / Амбассадоры', chLoyalty: 'Бонусы / Кэшбэк CRM', chOffline: 'Офлайн-акции и скидки', chMsg: 'Рассылки и онбординг',
+        budLabel: 'В месяц', budNormLabel: 'К норме ниши', budLow: 'Ниже', budMid: 'Норма', budHigh: 'Выше',
+        srvHigh: 'Стабильно высокий (4.6+/5)', srvMid: 'Средняя стабильность', srvLow: 'Текучка персонала / жалобы',
+        kpiChurn: 'Прогноз годового оттока', kpiFlow: 'Баланс клиентской базы (год)', kpiM12: 'Прогноз выручки M12',
+        flowChurn: 'Годовой отток:', flowInflow: 'Ожидаемый приток (маркетинг):', flowNet: 'Итог по базе:',
+        sampleTag: 'пример',
+        chartTitle: '12-месячная траектория выручки (M1–M12)', legCurr: 'Текущий прогноз', legBase: 'Базовый (до What-If)', legBand: '90% интервал',
+        wiHint: 'What-If песочница: сравните «Было / Стало» на графике, не меняя вашу анкету слева. Показываются только ещё не подключённые рычаги.',
+        wiBudget: 'Бюджет на маркетинг', wiLoyalty: '+ Программа постоянных', wiInf: '+ Инфлюенсеры', wiMsg: '+ Рассылки / онбординг', wiService: '+ Стабильный сервис',
+        wiAllActive: 'Все ключевые рычаги удержания уже подключены в вашей анкете — тестируйте изменение бюджета ползунком выше.',
+        wiReset: 'Сбросить What-If',
+        xaiTitle: 'Вклад факторов (ось 0%)', xaiNote: 'Иллюстративный прототип по формулам ChurnSight ML v2.0. Красные полосы вправо повышают риск оттока; зелёные влево удерживают клиентов.',
+        recTitle: 'Рекомендации по данным ML', jsonSummary: 'Инспектор JSON-метаданных (ML → Gemini API)',
+        riskLow: 'Низкий риск сегмента', riskMid: 'Средний риск сегмента', riskHigh: 'Высокий риск сегмента',
+        toM1: 'к M1',
+        dCold: 'Режим Cold-Start (нет базы)', dOnetime: 'Разовые визиты без привязки', dRepeat: 'Постоянные клиенты',
+        dClub: 'Программа постоянных клиентов', dSub: 'Подписка / абонемент', dAbove: 'Цена выше рынка (ценность бренда)', dBelow: 'Цена ниже рынка (риск дискаунтера)',
+        dCrmYes: 'Бонусы / CRM-удержание', dCrmNo: 'Нет бонусной CRM-системы', dInf: 'Инфлюенсеры / амбассадоры',
+        dMsg: 'Рассылки и онбординг', dSoc: 'Соцсети и таргетинг', dBudLow: 'Бюджет ниже нормы ниши', dBudHigh: 'Бюджет выше нормы ниши',
+        dSrvLow: 'Текучка команды и жалобы', dSrvHigh: 'Стабильная команда и сервис', dCsv: 'Портфель CSV (Слой 1)',
+        onlineLbl: 'Gemini 2.5 Flash: Online', offlineLbl: 'Offline Fallback: Активен',
+        recBadgeOnline: 'Gemini 2.5 Flash · JSON', recBadgeOffline: 'Offline Fallback · Правила'
+      },
+      kz: {
+        scEstablished: '2-сценарий: Базасы бар бизнес',
+        scColdstart: '1-сценарий: Cold-Start',
+        themeLight: 'Ашық', themeDark: 'Күңгірт',
+        smartTitle: 'AI Smart Fill', smartExpand: 'Мысалдар', smartCollapse: 'Жасыру',
+        smartPlaceholder: 'Бизнесті 1–2 сөйлеммен сипаттаңыз...',
+        smartBtn: 'Тану', smartBusy: 'Талдау...',
+        smartEmptyErr: 'Жоғарыда бизнес сипаттамасын енгізіңіз немесе дайын мысалды ашыңыз.',
+        parseOk: (f, m) => `<span class="ok">Танылды: ${f}/7</span>${m ? ` · <span class="warn">${m} қолмен тексеру</span>` : ' · барлық өріс толтырылды'}`,
+        prPcclub: 'ПК-клуб', prCoffee: 'Кофейня (стартап)', prFmcg: 'Өндіріс', prSaas: 'Онлайн-сервис',
+        stampAi: 'AI толтырды', stampWarn: 'Тексеру',
+        f1Label: 'Бизнес саласы', f2Label: 'Команда көлемі және жасы', f3Label: 'Түсім, чек және нарықтағы баға',
+        f4Label: 'Ұстап қалу моделі', f5Label: 'Маркетинг және тарту арналары',
+        f6Label: 'Маркетинг бюджеті', f7Label: 'Сервис сапасы және команда тұрақтылығы',
+        secCoffee: 'Кофейня / Фастфуд', secEnt: 'Ойын-сауық / ПК-клуб', secProd: 'Өндіріс / FMCG', secServ: 'Қызмет көрсету', secOnline: 'Онлайн-сервис',
+        checkLabels: {
+          coffee: 'Орташа тапсырыс чегі',
+          entertainment: 'Сағат / сессия бағасы',
+          production: 'Партия орташа чегі',
+          services: 'Қызмет орташа чегі',
+          online: 'Айлық төлем (ARPU)'
+        },
+        staffLabel: 'Қызметкерлер саны', ageLabel: 'Нарықтағы уақыты', age0: 'Бастау', age1: '<1 ж', age2: '1–3 ж', age3: '3+ ж',
+        revLabel: 'Айлық түсім', pricePosLabel: 'Бәсекелестерге қатысты баға позициясы',
+        prBelow: 'Нарықтан төмен', prMarket: 'Нарық деңгейінде', prAbove: 'Нарықтан жоғары',
+        retOnetime: 'Бір реттік келу', retRepeat: 'Тұрақты клиенттер', retClub: 'Тұрақты клиенттер бағдарламасы', retSub: 'Жазылым / Абонемент',
+        csvTitle: 'Клиенттер CSV базасы (1-қабат · Micro)',
+        csvEmpty: 'Қалауыңызша — дәл портфельдік есеп үшін CSV жүктеңіз.',
+        csvLoaded: 'demo_clients.csv (320 аккаунт) қосылды · LogReg орташа тәуекелі: 26.4%',
+        csvDemoBtn: 'Демо-CSV (320)', csvClearBtn: 'Өшіру',
+        chSocial: 'Әлеуметтік желілер', chInf: 'Инфлюенсерлер / Амбассадорлар', chLoyalty: 'Бонус / Кэшбэк CRM', chOffline: 'Офлайн-акциялар', chMsg: 'Таратылым / Онбординг',
+        budLabel: 'Айына', budNormLabel: 'Сала нормасына', budLow: 'Төмен', budMid: 'Норма', budHigh: 'Жоғары',
+        srvHigh: 'Тұрақты жоғары (4.6+/5)', srvMid: 'Орташа тұрақтылық', srvLow: 'Кадр ауысуы / шағымдар',
+        kpiChurn: 'Жылдық кету болжамы', kpiFlow: 'Клиенттер базасының балансы (жыл)', kpiM12: 'M12 түсім болжамы',
+        flowChurn: 'Жылдық кету:', flowInflow: 'Күтілетін ағын (маркетинг):', flowNet: 'База қорытындысы:',
+        sampleTag: 'үлгі',
+        chartTitle: '12 айлық түсім траекториясы (M1–M12)', legCurr: 'Ағымдағы болжам', legBase: 'Базалық (What-If дейін)', legBand: '90% аралық',
+        wiHint: 'What-If: сол жақтағы сауалнаманы өзгертпей, «Бұрын / Кейін» айырмасын салыстырыңыз. Тек әлі қосылмаған тетіктер көрсетіледі.',
+        wiBudget: 'Маркетинг бюджеті', wiLoyalty: '+ Тұрақты клиенттер бағд.', wiInf: '+ Инфлюенсерлер', wiMsg: '+ Таратылым / онбординг', wiService: '+ Тұрақты сервис',
+        wiAllActive: 'Негізгі ұстап қалу тетіктері қосылған — жоғарыдағы бюджет слайдерін тестілеңіз.',
+        wiReset: 'What-If қалпына келтіру',
+        xaiTitle: 'Факторлар үлесі (0% осі)', xaiNote: 'ChurnSight ML v2.0 формулалары бойынша прототип. Оңға қызыл жолақ — кету тәуекелі; солға жасыл — ұстап қалу әсері.',
+        recTitle: 'ML деректері бойынша ұсыныстар', jsonSummary: 'JSON-метадеректер инспекторы (ML → Gemini API)',
+        riskLow: 'Төмен сегмент тәуекелі', riskMid: 'Орташа сегмент тәуекелі', riskHigh: 'Жоғары сегмент тәуекелі',
+        toM1: 'M1-ге қатысты',
+        dCold: 'Cold-Start режимі (база жоқ)', dOnetime: 'Бір реттік келулер', dRepeat: 'Тұрақты клиенттер',
+        dClub: 'Тұрақты клиенттер бағдарламасы', dSub: 'Жазылым / абонемент', dAbove: 'Нарықтан жоғары баға (бренд)', dBelow: 'Нарықтан төмен баға (дискаунтер)',
+        dCrmYes: 'Бонустық CRM жүйесі', dCrmNo: 'Бонустық CRM жоқ', dInf: 'Инфлюенсерлер',
+        dMsg: 'Таратылым және онбординг', dSoc: 'Әлеуметтік желілер', dBudLow: 'Бюджет сала нормасынан төмен', dBudHigh: 'Бюджет нормадан жоғары',
+        dSrvLow: 'Кадр ауысуы және шағымдар', dSrvHigh: 'Тұрақты команда және сервис', dCsv: 'CSV портфелі (1-қабат)',
+        onlineLbl: 'Gemini 2.5 Flash: Online', offlineLbl: 'Offline Fallback: Белсенді',
+        recBadgeOnline: 'Gemini 2.5 Flash · JSON', recBadgeOffline: 'Offline Fallback · Ережелер'
+      },
+      en: {
+        scEstablished: 'Scenario 2: Established Business',
+        scColdstart: 'Scenario 1: Cold-Start',
+        themeLight: 'Light', themeDark: 'Dark',
+        smartTitle: 'AI Smart Fill', smartExpand: 'Presets', smartCollapse: 'Collapse',
+        smartPlaceholder: 'Describe your business in 1–2 sentences...',
+        smartBtn: 'Parse', smartBusy: 'Parsing...',
+        smartEmptyErr: 'Enter a short business description above or open one of the presets.',
+        parseOk: (f, m) => `<span class="ok">Parsed ${f}/7</span>${m ? ` · <span class="warn">${m} marked for review</span>` : ' · all fields verified'}`,
+        prPcclub: 'PC Club', prCoffee: 'Coffee Startup', prFmcg: 'FMCG Plant', prSaas: 'Online SaaS',
+        stampAi: 'AI filled', stampWarn: 'Review',
+        f1Label: 'Business Sector', f2Label: 'Team Scale & Age', f3Label: 'Revenue, Unit Price & Market Position',
+        f4Label: 'Retention & Purchase Model', f5Label: 'Acquisition & Marketing Channels',
+        f6Label: 'Marketing Budget', f7Label: 'Service Quality & Team Stability',
+        secCoffee: 'Coffee / Fast-Food', secEnt: 'Entertainment / Venue', secProd: 'Production / FMCG', secServ: 'Local Services', secOnline: 'Online Service',
+        checkLabels: {
+          coffee: 'Average order check',
+          entertainment: 'Hourly / session price',
+          production: 'Average order batch',
+          services: 'Average visit check',
+          online: 'Monthly ARPU'
+        },
+        staffLabel: 'Headcount', ageLabel: 'Time in market', age0: 'Launch', age1: '<1 yr', age2: '1–3 yr', age3: '3+ yr',
+        revLabel: 'Monthly revenue', pricePosLabel: 'Price position vs. competitors',
+        prBelow: 'Below market', prMarket: 'At market', prAbove: 'Above market',
+        retOnetime: 'One-time visits', retRepeat: 'Repeat customers', retClub: 'Loyalty Club Program', retSub: 'Subscription / Pass',
+        csvTitle: 'Customer Base CSV (Layer 1 · Micro)',
+        csvEmpty: 'Optional — upload customer records for portfolio-calibrated churn.',
+        csvLoaded: 'Loaded demo_clients.csv (320 accounts) · LogReg mean churn: 26.4%',
+        csvDemoBtn: 'Demo CSV (320)', csvClearBtn: 'Detach',
+        chSocial: 'Social & Paid Ads', chInf: 'Influencers / Ambassadors', chLoyalty: 'Loyalty / Cashback CRM', chOffline: 'Offline Promos', chMsg: 'Email / Onboarding',
+        budLabel: 'Per month', budNormLabel: 'Vs. sector norm', budLow: 'Below', budMid: 'Norm', budHigh: 'Above',
+        srvHigh: 'Stable high service (4.6+/5)', srvMid: 'Moderate stability', srvLow: 'Staff turnover / complaints',
+        kpiChurn: 'Predicted Annual Churn', kpiFlow: 'Customer Base Balance (12M)', kpiM12: 'Projected M12 Revenue',
+        flowChurn: 'Annual churn:', flowInflow: 'Expected inflow (marketing):', flowNet: 'Net customer change:',
+        sampleTag: 'sample',
+        chartTitle: '12-Month Revenue Trajectory (M1–M12)', legCurr: 'Active Forecast', legBase: 'Baseline (Pre What-If)', legBand: '90% interval',
+        wiHint: 'What-If sandbox: compare Before / After without altering your left-hand baseline. Only unactivated levers appear below.',
+        wiBudget: 'Marketing budget', wiLoyalty: '+ Loyalty Program', wiInf: '+ Influencers', wiMsg: '+ Email / Onboarding', wiService: '+ Stabilize Service',
+        wiAllActive: 'All core retention levers are already active in your profile — test budget changes with the slider above.',
+        wiReset: 'Reset What-If',
+        xaiTitle: 'Feature Attribution (0% Axis)', xaiNote: 'Illustrative prototype aligned with ChurnSight ML v2.0 formulas. Red bars right raise churn risk; green bars left drive retention.',
+        recTitle: 'ML-Grounded Recommendations', jsonSummary: 'Inspect JSON Payload (ML → Gemini API)',
+        riskLow: 'Low segment risk', riskMid: 'Moderate segment risk', riskHigh: 'High segment risk',
+        toM1: 'vs M1',
+        dCold: 'Cold-Start mode (no base)', dOnetime: 'One-time visits (no lock-in)', dRepeat: 'Repeat customer base',
+        dClub: 'Loyalty Club Program', dSub: 'Subscription / pass model', dAbove: 'Above-market price (brand loyalty)', dBelow: 'Below-market price (discount risk)',
+        dCrmYes: 'Cashback / CRM retention', dCrmNo: 'Missing CRM loyalty loop', dInf: 'Influencers / ambassadors',
+        dMsg: 'Onboarding & re-engagement', dSoc: 'Social & paid targeting', dBudLow: 'Budget below sector norm', dBudHigh: 'Budget above sector norm',
+        dSrvLow: 'Staff turnover & service friction', dSrvHigh: 'Stable team & service quality', dCsv: 'Uploaded CSV portfolio (L1)',
+        onlineLbl: 'Gemini 2.5 Flash: Online', offlineLbl: 'Offline Fallback: Active',
+        recBadgeOnline: 'Gemini 2.5 Flash · JSON', recBadgeOffline: 'Offline Fallback · Rules'
+      }
+    };
+
+    const state = {
+      theme: localStorage.getItem('churnsight_theme') || 'dark',
+      lang: 'ru',
+      offlineMode: false,
+      smartExpanded: false,
+      lastParse: null,
+      scenario: 'established',
+      sector: 'coffee',
+      staff: '6-20',
+      age: '1-3',
+      revenue: 4500000,
+      avgCheck: 2200,
+      currency: '₸',
+      pricePos: 'market', // below | market | above
+      retention: 'repeat',
+      channels: new Set(['social', 'offline']),
+      budget: 360000,
+      service: 'high',
+      csvChurn: null,
+      whatIf: {
+        budgetDeltaPct: 0,
+        addLoyalty: false,
+        addInfluencers: false,
+        addMessaging: false,
+        fixService: false,
+      }
+    };
+
+    const t = key => TEXT[state.lang][key] || key;
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('churnsight_theme', theme); } catch (_) {}
+      const isDark = theme === 'dark';
+      document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+      document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('theme-label').textContent = isDark ? t('themeLight') : t('themeDark');
+    }
+
+    function formatGrouped(num, currency) {
+      if (Math.abs(num) >= 1e9) return formatMoney(num, currency);
+      const s = Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return currency === '$' ? '$' + s : s + ' ' + currency;
+    }
+
+    function formatMoney(val, currency) {
+      const sign = val < 0 ? '−' : '';
+      const abs = Math.abs(val);
+      const wrap = str => (currency === '$' ? sign + '$' + str : sign + str + ' ' + currency);
+      if (abs >= 1e15) return wrap((abs / 1e15).toFixed(2) + 'Q');
+      if (abs >= 1e12) return wrap((abs / 1e12).toFixed(2) + 'T');
+      if (abs >= 1e9)  return wrap((abs / 1e9).toFixed(2) + 'B');
+      if (abs >= 1e6)  return wrap((abs / 1e6).toFixed(2) + 'M');
+      if (abs >= 1e3)  return wrap((abs >= 1e5 ? Math.round(abs / 1e3) : (abs / 1e3).toFixed(1).replace(/\.0$/, '')) + 'k');
+      return wrap(String(Math.round(abs)));
+    }
+
+    function computeNiceTicks(minVal, maxVal, count = 4) {
+      const rawStep = Math.max(1, (maxVal - minVal) / (count - 1));
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+      const step = niceNorm * mag;
+      const minTick = Math.floor(minVal / step) * step;
+      const maxTick = Math.ceil(maxVal / step) * step;
+      const ticks = [];
+      for (let v = minTick; v <= maxTick + step * 0.001; v += step) {
+        ticks.push(v);
+        if (ticks.length > 6) break;
+      }
+      return { minV: ticks[0], maxV: ticks[ticks.length - 1], ticks };
+    }
+
+    function computeForecast(useWhatIf = true) {
+      const sec = SECTORS[state.sector];
+      const alpha = state.scenario === 'established' ? 0.75 : 0.45;
+      const wiMult = useWhatIf ? (1 + state.whatIf.budgetDeltaPct / 100) : 1;
+      const effBudget = Math.max(0, state.budget * wiMult);
+      const normBudget = Math.max(1, state.revenue * sec.normPct);
+      const budgetRatio = Math.min(2.2, effBudget / normBudget);
+
+      const channels = new Set(state.channels);
+      let retention = state.retention;
+      let service = state.service;
+
+      if (useWhatIf) {
+        if (state.whatIf.addLoyalty) {
+          channels.add('loyalty');
+          if (retention === 'onetime' || retention === 'repeat') retention = 'loyalty_club';
+        }
+        if (state.whatIf.addInfluencers) channels.add('influencers');
+        if (state.whatIf.addMessaging) channels.add('messaging');
+        if (state.whatIf.fixService) service = 'high';
+      }
+
+      const drivers = [];
+      let churn = sec.baseChurn;
+
+      if (state.scenario === 'coldstart') {
+        churn += 4.8;
+        drivers.push({ key: 'dCold', delta: +4.8 });
+      }
+
+      const retMap = {
+        onetime:      { d: +5.4, key: 'dOnetime' },
+        repeat:       { d: -1.5, key: 'dRepeat' },
+        loyalty_club: { d: -5.2, key: 'dClub' },
+        subscription: { d: -6.8, key: 'dSub' }
+      };
+      churn += retMap[retention].d;
+      drivers.push({ key: retMap[retention].key, delta: retMap[retention].d });
+
+      if (state.pricePos === 'above') { churn -= 1.4; drivers.push({ key: 'dAbove', delta: -1.4 }); }
+      else if (state.pricePos === 'below') { churn += 2.1; drivers.push({ key: 'dBelow', delta: +2.1 }); }
+
+      if (channels.has('loyalty')) { churn -= 3.2; drivers.push({ key: 'dCrmYes', delta: -3.2 }); }
+      else { churn += 2.4; drivers.push({ key: 'dCrmNo', delta: +2.4 }); }
+
+      if (channels.has('influencers')) { churn -= 1.6; drivers.push({ key: 'dInf', delta: -1.6 }); }
+      if (channels.has('messaging')) { churn -= 2.1; drivers.push({ key: 'dMsg', delta: -2.1 }); }
+      if (channels.has('social')) { churn -= 1.0; drivers.push({ key: 'dSoc', delta: -1.0 }); }
+
+      if (budgetRatio < 0.85) {
+        const d = +(3.4 * (0.85 - budgetRatio) / 0.85 + 0.9).toFixed(1);
+        churn += d;
+        drivers.push({ key: 'dBudLow', delta: +d });
+      } else if (budgetRatio > 1.15) {
+        const d = -Math.min(3.0, +((budgetRatio - 1.0) * 3.5).toFixed(1));
+        churn += d;
+        drivers.push({ key: 'dBudHigh', delta: d });
+      }
+
+      if (service === 'low') { churn += 4.6; drivers.push({ key: 'dSrvLow', delta: +4.6 }); }
+      else if (service === 'high') { churn -= 2.3; drivers.push({ key: 'dSrvHigh', delta: -2.3 }); }
+
+      const peerAvg = sec.baseChurn + (state.scenario === 'coldstart' ? 2.5 : -1.0);
+      let coreEstimate = Math.max(4.5, Math.min(48.0, churn));
+      if (state.scenario === 'established' && state.csvChurn !== null) {
+        coreEstimate = 0.65 * state.csvChurn + 0.35 * coreEstimate;
+        drivers.unshift({ key: 'dCsv', delta: +(state.csvChurn - sec.baseChurn).toFixed(1) });
+      }
+
+      const hybridChurn = +(alpha * coreEstimate + (1 - alpha) * peerAvg).toFixed(1);
+
+      // Complementary Expected Annual Inflow (from marketing budget ratio & acquisition channels)
+      const chAcquisitionBoost =
+        (channels.has('social') ? 2.4 : 0) +
+        (channels.has('influencers') ? 3.2 : 0) +
+        (channels.has('offline') ? 1.8 : 0) +
+        (channels.has('messaging') ? 1.1 : 0);
+      const annualInflow = +(Math.max(3.5, Math.min(44.0, (sec.beta * 115 * Math.log(1 + budgetRatio)) + chAcquisitionBoost))).toFixed(1);
+      const netCustomerDelta = +(annualInflow - hybridChurn).toFixed(1);
+
+      const monthlyChurn = 1 - Math.pow(1 - hybridChurn / 100, 1 / 12);
+      const monthlyInflow = Math.pow(1 + annualInflow / 100, 1 / 12) - 1;
+
+      const series = [];
+      let y = state.revenue;
+      for (let m = 0; m < 12; m++) {
+        if (m > 0) {
+          const netMonthly = 1 + (monthlyInflow - monthlyChurn) * 0.92;
+          const seasonRel = sec.seasonality[m] / sec.seasonality[m - 1];
+          y = Math.max(state.revenue * 0.25, y * netMonthly * (0.72 + 0.28 * seasonRel));
+        }
+        const ciSpread = (state.scenario === 'coldstart' ? 0.095 : 0.055) * Math.sqrt((m + 1) / 12);
+        series.push({ month: 'M' + (m + 1), val: y, low: y * (1 - ciSpread), high: y * (1 + ciSpread) });
+      }
+
+      drivers.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+      return {
+        alpha,
+        budgetRatio: +budgetRatio.toFixed(2),
+        churn: hybridChurn,
+        inflow: annualInflow,
+        netDelta: netCustomerDelta,
+        ciPct: state.scenario === 'coldstart' ? 8.4 : 4.8,
+        cosSim: state.scenario === 'coldstart' ? 0.87 : 0.92,
+        series,
+        drivers: drivers.slice(0, 5),
+        effBudget,
+        retention,
+        service,
+        channels: Array.from(channels),
+      };
+    }
+
+    function renderSmartWhatIfToggles() {
+      const container = document.getElementById('whatif-toggles-row');
+      // Only offer levers NOT already active in the baseline form!
+      const candidates = [];
+
+      if (!state.channels.has('loyalty') && state.retention !== 'loyalty_club' && state.retention !== 'subscription') {
+        candidates.push({ id: 'addLoyalty', label: t('wiLoyalty') });
+      } else {
+        state.whatIf.addLoyalty = false;
+      }
+
+      if (!state.channels.has('influencers')) {
+        candidates.push({ id: 'addInfluencers', label: t('wiInf') });
+      } else {
+        state.whatIf.addInfluencers = false;
+      }
+
+      if (!state.channels.has('messaging')) {
+        candidates.push({ id: 'addMessaging', label: t('wiMsg') });
+      } else {
+        state.whatIf.addMessaging = false;
+      }
+
+      if (state.service !== 'high') {
+        candidates.push({ id: 'fixService', label: t('wiService') });
+      } else {
+        state.whatIf.fixService = false;
+      }
+
+      if (candidates.length === 0) {
+        container.innerHTML = `<span class="whatif-empty-hint">${t('wiAllActive')}</span>`;
+        return;
+      }
+
+      container.innerHTML = candidates.map(c =>
+        `<button type="button" class="wi-toggle ${state.whatIf[c.id] ? 'on' : ''}" data-wi="${c.id}">${c.label}</button>`
+      ).join('');
+
+      container.querySelectorAll('.wi-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.wi;
+          state.whatIf[key] = !state.whatIf[key];
+          renderAll();
+        });
+      });
+    }
+
+    function buildRecommendations(res) {
+      const lang = state.lang;
+      const sectorNames = {
+        ru: { coffee: 'Кофейни / Фастфуд', entertainment: 'Развлечения', production: 'Производство / FMCG', services: 'Сфера услуг', online: 'Онлайн-сервис' },
+        kz: { coffee: 'Кофейня / Фастфуд', entertainment: 'Ойын-сауық', production: 'Өндіріс / FMCG', services: 'Қызмет көрсету', online: 'Онлайн-сервис' },
+        en: { coffee: 'Coffee / Fast-Food', entertainment: 'Entertainment', production: 'Production / FMCG', services: 'Local Services', online: 'Online Service' }
+      };
+      const sName = sectorNames[lang][state.sector];
+
+      if (lang === 'en') {
+        return [
+          (!res.channels.includes('loyalty') || res.retention === 'onetime')
+            ? { title: '1. Launch a Loyalty Club program', body: `Top-15 peers in ${sName} with repeat-visit bonuses cut annual churn by 4.5–5.4 pp and stabilize revenue past M4.` }
+            : { title: '1. Automate 30-day win-back triggers', body: `Your loyalty loop is active. Trigger targeted return offers for accounts inactive 30+ days to defend M12 revenue.` },
+          res.service === 'low'
+            ? { title: '2. Eliminate service & turnover friction (+4.6%)', body: `Team instability is your highest operational drag. Standardize shift handoffs and collect post-visit NPS.` }
+            : res.budgetRatio < 0.85
+              ? { title: '2. Restore marketing budget toward sector norm', body: `Budget sits at ${Math.round(res.budgetRatio * 100)}% of the ${sName} median. Shifting spend toward retention lifts net base growth.` }
+              : { title: '2. Expand measurable micro-influencer promos', body: `Budget (${Math.round(res.budgetRatio * 100)}% of norm) supports 2–3 local ambassador codes tied to second-visit conversion.` },
+          state.scenario === 'coldstart'
+            ? { title: '3. Protect the first 90 days (Cold-Start)', body: `Allocate at least 35% of launch spend to second-visit incentives rather than pure top-of-funnel reach.` }
+            : { title: '3. Act on top-quintile continuous risk scores', body: `Avoid a hard 0.5 binary cutoff; prioritize proactive retention offers for the highest-risk 20% in each tier.` }
+        ];
+      }
+
+      if (lang === 'kz') {
+        return [
+          (!res.channels.includes('loyalty') || res.retention === 'onetime')
+            ? { title: '1. Тұрақты клиенттер бағдарламасын іске қосу', body: `«${sName}» саласындағы Top-15 компанияда бонустық жүйе жылдық кетуді 4.5–5.4 п.т. төмендетеді.` }
+            : { title: '1. 30 күндік қайтару триггерлерін баптау', body: `Лоялдылық жүйесі белсенді. 30 күннен артық келмеген клиенттерге дербес ұсыныс жіберіңіз.` },
+          res.service === 'low'
+            ? { title: '2. Қызметкерлер ауысуынан болатын шығынды азайту (+4.6%)', body: `Команда тұрақсыздығы кету тәуекелін күшейтеді. Қызмет стандарттары мен NPS бақылауын енгізіңіз.` }
+            : res.budgetRatio < 0.85
+              ? { title: '2. Маркетинг бюджетін сала нормасына жақындату', body: `Қазіргі бюджет норманың ${Math.round(res.budgetRatio * 100)}%-ын құрайды. Ұстап қалу арналары таза өсімді жеделдетеді.` }
+              : { title: '2. Жергілікті инфлюенсерлермен промокод арқылы жұмыс', body: `Бюджет (${Math.round(res.budgetRatio * 100)}%) қайта сатып алуды өлшейтін 2–3 амбассадорды тестілеуге жеткілікті.` },
+          state.scenario === 'coldstart'
+            ? { title: '3. Алғашқы 90 күндегі қайта оралуға фокус', body: `Cold-Start кезеңінде бюджеттің кемінде 35%-ын екінші сапар купондарына бағыттаңыз.` }
+            : { title: '3. 0.5 шегінсіз сегменттік тәуекелді бақылау', body: `Қатаң 0.5 шегінің орнына әр сегменттегі ең жоғары тәуекелді 20% клиентке алдын ала ұсыныс беріңіз.` }
+        ];
+      }
+
+      return [
+        (!res.channels.includes('loyalty') || res.retention === 'onetime')
+          ? { title: '1. Запустить программу постоянных клиентов', body: `В нише «${sName}» у Top-15 аналогов бонусная CRM снижает годовой отток на 4.5–5.4 п.п. и выводит баланс базы в плюс.` }
+          : { title: '1. Настроить триггеры возврата на 30-й день', body: `Программа лояльности уже снижает риск. Добавьте автоматический оффер клиентам без визитов более 30 дней.` },
+        res.service === 'low'
+          ? { title: '2. Убрать потери от текучки смен (+4.6% к риску)', body: `Нестабильность сервиса — главный операционный драйвер оттока. Введите стандарты смены и замер NPS после визита.` }
+          : res.budgetRatio < 0.85
+            ? { title: '2. Подтянуть бюджет к медиане ниши', body: `Бюджет сейчас на уровне ${Math.round(res.budgetRatio * 100)}% нормы ниши «${sName}». Рост притока перекроет естественный отток.` }
+            : { title: '2. Подключить микро-инфлюенсеров с промокодами', body: `Бюджет (${Math.round(res.budgetRatio * 100)}% нормы) позволяет протестировать 2–3 локальных амбассадоров с трекингом повторных визитов.` },
+        state.scenario === 'coldstart'
+          ? { title: '3. Удержать первых клиентов в первые 90 дней', body: `В режиме Cold-Start закладывайте не менее 35% бюджета на стимул второго визита, а не только на первичный охват.` }
+          : { title: '3. Работать по непрерывному риску без порога 0.5', body: `Приоритизируйте профилактические предложения по верхним 20% риска внутри каждого сегмента — это сохраняет маржу.` }
+      ];
+    }
+
+    function renderChart(curr, base, hasWhatIf) {
+      const svg = document.getElementById('trajectory-svg');
+      const tooltip = document.getElementById('chart-tooltip');
+      const isNarrow = window.innerWidth <= 640;
+
+      const W = isNarrow ? 360 : 760;
+      const H = isNarrow ? 195 : 245;
+      const padT = 18;
+      const padB = 28;
+      const fontSz = isNarrow ? 9 : 11;
+
+      const vals = [
+        ...curr.series.map(p => p.high),
+        ...curr.series.map(p => p.low),
+        ...(hasWhatIf ? base.series.map(p => p.val) : [])
+      ];
+      const { minV, maxV, ticks } = computeNiceTicks(Math.min(...vals), Math.max(...vals), 4);
+      const span = Math.max(1, maxV - minV);
+
+      // Compute dynamic left/right padding from actual formatted tick widths so labels never overflow
+      const tickLabels = ticks.map(v => formatMoney(v, state.currency));
+      const maxLeftChars = Math.max(...tickLabels.map(s => s.length));
+      const lastLabel = formatMoney(curr.series[11].val, state.currency);
+      const charW = isNarrow ? 5.8 : 6.9;
+      const padL = Math.max(isNarrow ? 54 : 66, Math.ceil(maxLeftChars * charW) + 14);
+      const padR = Math.max(isNarrow ? 52 : 76, Math.ceil(lastLabel.length * charW) + 14);
+      const plotW = Math.max(140, W - padL - padR);
+      const plotH = H - padT - padB;
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const xOf = i => padL + (i / 11) * plotW;
+      const yOf = v => padT + plotH - ((v - minV) / span) * plotH;
+
+      const isHighRisk = curr.netDelta < -4 || curr.churn >= 26;
+      const lineColor = isHighRisk ? cssVar('--chart-line-danger') : cssVar('--chart-line-ok');
+      const bandFill = isHighRisk ? cssVar('--chart-band-danger') : cssVar('--chart-band-ok');
+      const legCurr = document.getElementById('leg-curr-swatch');
+      const legBand = document.getElementById('leg-band-swatch');
+      if (legCurr) legCurr.style.background = lineColor;
+      if (legBand) { legBand.style.background = bandFill; legBand.style.borderColor = lineColor; }
+      const gridColor = cssVar('--chart-grid');
+      const dotColor = cssVar('--chart-dot');
+      const baseColor = cssVar('--chart-base-line');
+      const textMuted = cssVar('--text-muted');
+      const pointFill = cssVar('--chart-point-fill');
+      const hoverStroke = cssVar('--border-strong');
+
+      let html = `
+        <defs>
+          <pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="${dotColor}" fill-opacity="0.75" />
+          </pattern>
+        </defs>
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="url(#dot-grid)" />
+      `;
+
+      ticks.forEach(v => {
+        const y = yOf(v);
+        html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${gridColor}" stroke-width="1" />`;
+        html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="${fontSz}" fill="${textMuted}" font-family="Golos Text, Segoe UI, sans-serif">${formatMoney(v, state.currency)}</text>`;
+      });
+
+      const upper = curr.series.map((p, i) => `${xOf(i).toFixed(1)},${yOf(p.high).toFixed(1)}`).join(' ');
+      const lower = [...curr.series].reverse().map((p, idx) => `${xOf(11 - idx).toFixed(1)},${yOf(p.low).toFixed(1)}`).join(' ');
+      html += `<polygon points="${upper} ${lower}" fill="${bandFill}" />`;
+
+      if (hasWhatIf) {
+        const bPath = base.series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.val).toFixed(1)}`).join(' ');
+        html += `<path d="${bPath}" fill="none" stroke="${baseColor}" stroke-width="1.6" stroke-dasharray="5 4" />`;
+      }
+
+      const mainPath = curr.series.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(p.val).toFixed(1)}`).join(' ');
+      html += `<path d="${mainPath}" fill="none" stroke="${lineColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />`;
+      html += `<line id="hover-line" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="${hoverStroke}" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" />`;
+
+      // Show all 12 months sequentially (M1 through M12)
+      curr.series.forEach((p, i) => {
+        const cx = xOf(i), cy = yOf(p.val);
+        const isKey = i === 0 || i === 3 || i === 11;
+        html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isKey ? 3.8 : 2.5}" fill="${pointFill}" stroke="${lineColor}" stroke-width="2" />`;
+        html += `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="${fontSz}" fill="${textMuted}" font-family="Golos Text, Segoe UI, sans-serif">${p.month}</text>`;
+        const hitW = plotW / 11;
+        html += `<rect class="hit-col" data-idx="${i}" x="${(cx - hitW / 2).toFixed(1)}" y="${padT}" width="${hitW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />`;
+      });
+
+      const last = curr.series[11];
+      html += `<text x="${(xOf(11) + 8).toFixed(1)}" y="${(yOf(last.val) + 4).toFixed(1)}" font-size="${fontSz}" font-weight="600" fill="${lineColor}" font-family="Golos Text, Segoe UI, sans-serif">${formatMoney(last.val, state.currency)}</text>`;
+
+      svg.innerHTML = html;
+
+      const hoverLine = document.getElementById('hover-line');
+      svg.querySelectorAll('.hit-col').forEach(rect => {
+        rect.addEventListener('mouseenter', () => {
+          const i = Number(rect.dataset.idx);
+          const p = curr.series[i];
+          const bp = base.series[i];
+          const cx = xOf(i);
+          hoverLine.setAttribute('x1', cx);
+          hoverLine.setAttribute('x2', cx);
+          hoverLine.setAttribute('visibility', 'visible');
+
+          tooltip.innerHTML = `
+            <div style="font-weight:700;margin-bottom:3px;">${p.month}</div>
+            <div class="tt-row"><span class="tt-k">${t('legCurr')}:</span><span style="color:${lineColor};font-weight:600;">${formatMoney(p.val, state.currency)}</span></div>
+            ${hasWhatIf ? `<div class="tt-row"><span class="tt-k">${t('legBase')}:</span><span>${formatMoney(bp.val, state.currency)}</span></div>` : ''}
+            <div class="tt-row"><span class="tt-k">90% CI:</span><span>${formatMoney(p.low, state.currency)} – ${formatMoney(p.high, state.currency)}</span></div>
+          `;
+          tooltip.classList.add('visible');
+          const frameW = document.getElementById('chart-frame').clientWidth;
+          const pctX = cx / W;
+          const leftPx = pctX > 0.6 ? Math.max(8, pctX * frameW - 185) : Math.min(frameW - 175, pctX * frameW + 14);
+          tooltip.style.left = leftPx + 'px';
+          tooltip.style.top = '10px';
+        });
+      });
+
+      svg.onmouseleave = () => {
+        hoverLine.setAttribute('visibility', 'hidden');
+        tooltip.classList.remove('visible');
+      };
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (typeof TEXT[state.lang][key] === 'string') el.textContent = TEXT[state.lang][key];
+      });
+      document.getElementById('check-dynamic-label').textContent = TEXT[state.lang].checkLabels[state.sector];
+      document.getElementById('smart-input').placeholder = t('smartPlaceholder');
+      document.getElementById('smart-toggle-btn').textContent = state.smartExpanded ? t('smartCollapse') : t('smartExpand');
+      document.getElementById('ai-mode-text').textContent = state.offlineMode ? t('offlineLbl') : t('onlineLbl');
+      document.getElementById('theme-label').textContent = state.theme === 'dark' ? t('themeLight') : t('themeDark');
+      document.getElementById('csv-status').textContent = state.csvChurn !== null ? t('csvLoaded') : t('csvEmpty');
+      if (state.lastParse) {
+        document.getElementById('parse-summary').innerHTML = TEXT[state.lang].parseOk(state.lastParse.filled, state.lastParse.missing);
+      }
+    }
+
+    function syncControls() {
+      document.querySelectorAll('.scenario-tab').forEach(b => {
+        const on = b.dataset.scenario === state.scenario;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('#sector-options .cell-btn').forEach(b => b.classList.toggle('selected', b.dataset.sector === state.sector));
+      document.querySelectorAll('#staff-options .seg-opt').forEach(b => b.classList.toggle('selected', b.dataset.staff === state.staff));
+      document.querySelectorAll('#age-options .seg-opt').forEach(b => b.classList.toggle('selected', b.dataset.age === state.age));
+      document.querySelectorAll('#price-options .seg-opt').forEach(b => b.classList.toggle('selected', b.dataset.price === state.pricePos));
+      document.querySelectorAll('#retention-options .chip-btn').forEach(b => b.classList.toggle('selected', b.dataset.retention === state.retention));
+      document.querySelectorAll('#channel-options .chip-btn').forEach(b => b.classList.toggle('selected', state.channels.has(b.dataset.channel)));
+      document.querySelectorAll('#service-options .chip-btn').forEach(b => b.classList.toggle('selected', b.dataset.service === state.service));
+      document.getElementById('revenue-input').value = state.revenue;
+      document.getElementById('check-input').value = state.avgCheck;
+      document.getElementById('budget-input').value = state.budget;
+      document.getElementById('currency-select').value = state.currency;
+      document.getElementById('check-dynamic-label').textContent = TEXT[state.lang].checkLabels[state.sector];
+
+      const csvStrip = document.getElementById('csv-strip');
+      csvStrip.classList.toggle('hidden', state.scenario === 'coldstart');
+      csvStrip.classList.toggle('loaded', state.csvChurn !== null);
+      document.getElementById('csv-clear-btn').style.display = state.csvChurn !== null ? 'inline-flex' : 'none';
+      document.getElementById('csv-status').textContent = state.csvChurn !== null ? t('csvLoaded') : t('csvEmpty');
+    }
+
+    function clearPaneStatus(paneId) {
+      // Dynamic behavior: the moment the user edits a field manually, remove AI / Review stamps!
+      document.getElementById(paneId).classList.remove('state-ai', 'state-warn');
+    }
+
+    function renderAll() {
+      renderSmartWhatIfToggles();
+
+      const hasWhatIf = state.whatIf.budgetDeltaPct !== 0 || state.whatIf.addLoyalty || state.whatIf.addInfluencers || state.whatIf.addMessaging || state.whatIf.fixService;
+      const base = computeForecast(false);
+      const curr = computeForecast(true);
+
+      const pct = state.revenue > 0 ? ((state.budget / state.revenue) * 100).toFixed(1) : '0.0';
+      document.getElementById('budget-pct').textContent = pct + '%';
+      document.getElementById('rev-fmt').textContent = formatGrouped(state.revenue, state.currency);
+      document.getElementById('check-fmt').textContent = formatGrouped(state.avgCheck, state.currency);
+      document.getElementById('bud-fmt').textContent = formatGrouped(state.budget, state.currency);
+      const wiSign = state.whatIf.budgetDeltaPct > 0 ? '+' : '';
+      document.getElementById('whatif-budget-val').textContent = `${wiSign}${state.whatIf.budgetDeltaPct}% (${formatMoney(curr.effBudget, state.currency)})`;
+
+      // KPI 1: Primary Headline — Annual Churn
+      const kpiChurn = document.getElementById('kpi-churn');
+      const kpiTier = document.getElementById('kpi-risk-tier');
+      kpiChurn.textContent = '−' + curr.churn.toFixed(1) + '%';
+      const tierCls = curr.churn < 16 ? 'c-ok' : curr.churn < 26 ? 'c-warn' : 'c-danger';
+      kpiChurn.className = 'kpi-v ' + tierCls;
+      kpiTier.className = 'kpi-s ' + tierCls;
+      const tierTxt = curr.churn < 16 ? t('riskLow') : curr.churn < 26 ? t('riskMid') : t('riskHigh');
+      const wiDiff = +(curr.churn - base.churn).toFixed(1);
+      kpiTier.textContent = hasWhatIf && wiDiff !== 0 ? `${tierTxt} (${wiDiff > 0 ? '+' : ''}${wiDiff}% What-If)` : tierTxt;
+
+      // KPI 2: Complementary Flow (Churn vs Inflow -> Net Result)
+      document.getElementById('kpi-alpha-label').textContent = `α = ${curr.alpha.toFixed(2)} · ${t('sampleTag')}`;
+      document.getElementById('flow-churn-val').textContent = '−' + curr.churn.toFixed(1) + '%';
+      document.getElementById('flow-inflow-val').textContent = '+' + curr.inflow.toFixed(1) + '%';
+      const netEl = document.getElementById('flow-net-val');
+      netEl.textContent = (curr.netDelta >= 0 ? '+' : '−') + Math.abs(curr.netDelta).toFixed(1) + '%';
+      netEl.className = curr.netDelta >= 0 ? 'c-ok' : 'c-danger';
+
+      // KPI 3: M12 Revenue & Peer Similarity
+      const m12 = curr.series[11].val;
+      const m12Base = base.series[11].val;
+      const m12Pct = ((m12 / state.revenue - 1) * 100).toFixed(1);
+      document.getElementById('kpi-m12').textContent = formatMoney(m12, state.currency);
+      const m12Delta = document.getElementById('kpi-m12-delta');
+      const wiMoney = m12 - m12Base;
+      if (hasWhatIf && Math.abs(wiMoney) >= 1000) {
+        m12Delta.textContent = `${m12Pct >= 0 ? '+' : ''}${m12Pct}% ${t('toM1')} (${wiMoney >= 0 ? '+' : ''}${formatMoney(wiMoney, state.currency)} What-If)`;
+      } else {
+        m12Delta.textContent = `${m12Pct >= 0 ? '+' : ''}${m12Pct}% ${t('toM1')} · cos ${curr.cosSim}`;
+      }
+      m12Delta.className = 'kpi-s ' + (m12Pct >= 0 ? 'c-ok' : 'c-danger');
+
+      document.getElementById('leg-base-wrap').style.display = hasWhatIf ? 'inline-flex' : 'none';
+      renderChart(curr, base, hasWhatIf);
+
+      document.getElementById('driver-list').innerHTML = curr.drivers.map(d => {
+        const isPos = d.delta > 0;
+        const pctWidth = Math.min(48, Math.round((Math.abs(d.delta) / 7) * 48));
+        return `
+          <div class="xai-row">
+            <span class="xai-name">${t(d.key)}</span>
+            <div class="zero-axis"><div class="axis-bar ${isPos ? 'pos' : 'neg'}" style="width:${pctWidth}%;"></div></div>
+            <span class="xai-val ${isPos ? 'c-danger' : 'c-ok'}">${isPos ? '+' : ''}${d.delta.toFixed(1)}%</span>
+          </div>
+        `;
+      }).join('');
+
+      const recs = buildRecommendations(curr);
+      document.getElementById('rec-list').innerHTML = recs.map(r => `
+        <div class="rec-row">
+          <div class="rec-title">${r.title}</div>
+          <div class="rec-body">${r.body}</div>
+        </div>
+      `).join('');
+
+      const recBadge = document.getElementById('rec-source-badge');
+      recBadge.textContent = state.offlineMode ? t('recBadgeOffline') : t('recBadgeOnline');
+      recBadge.className = 'badge-inline ' + (state.offlineMode ? 'offline' : 'model');
+
+      const payload = {
+        mode: state.scenario,
+        alpha_trust: curr.alpha,
+        primary_model: 'logistic_regression_l2_seed42',
+        business_profile: {
+          sector: state.sector,
+          staff_band: state.staff,
+          age_band: state.age,
+          monthly_revenue: state.revenue,
+          unit_price_check: state.avgCheck,
+          currency: state.currency,
+          price_vs_market: state.pricePos,
+          retention_model: curr.retention,
+          channels: curr.channels,
+          budget_ratio: curr.budgetRatio,
+          service_stability: curr.service,
+          layer1_csv_churn: state.csvChurn
+        },
+        ml_output: {
+          predicted_annual_churn_pct: curr.churn,
+          expected_annual_inflow_pct: curr.inflow,
+          net_customer_balance_pct: curr.netDelta,
+          m12_projected_revenue: Math.round(m12),
+          top_drivers: curr.drivers.slice(0, 3).map(d => ({ factor: d.key, delta_pct: d.delta }))
+        },
+        recommendation_engine: state.offlineMode ? 'offline_fallback' : 'gemini-2.5-flash'
+      };
+      document.getElementById('json-preview').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function clearAllPaneStamps() {
+      document.querySelectorAll('.pane').forEach(p => p.classList.remove('state-ai', 'state-warn'));
+    }
+
+    function setSmartExpanded(expanded) {
+      state.smartExpanded = expanded;
+      document.getElementById('pane-smart').classList.toggle('expanded', expanded);
+      const btn = document.getElementById('smart-toggle-btn');
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.textContent = expanded ? t('smartCollapse') : t('smartExpand');
+    }
+
+    function runSmartFill() {
+      const inputEl = document.getElementById('smart-input');
+      const text = inputEl.value.trim();
+      const summary = document.getElementById('parse-summary');
+      if (!text) {
+        setSmartExpanded(true);
+        summary.classList.add('visible');
+        summary.innerHTML = `<span class="warn">${t('smartEmptyErr')}</span>`;
+        inputEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById('smart-parse-btn');
+      const lbl = document.getElementById('smart-btn-label');
+      const loader = document.getElementById('parse-loading');
+
+      btn.disabled = true;
+      lbl.textContent = t('smartBusy');
+      loader.classList.add('visible');
+      summary.classList.remove('visible');
+
+      setTimeout(() => {
+        const lower = text.toLowerCase();
+        clearAllPaneStamps();
+        const filled = [];
+        const missing = [];
+
+        if (/стартап|с нуля|планируем открыть|cold.?start|startup|launch/.test(lower)) {
+          state.scenario = 'coldstart';
+          state.age = 'launch';
+        } else {
+          state.scenario = 'established';
+        }
+
+        if (/кофе|фастфуд|кафе|пекарн|coffee/.test(lower)) { state.sector = 'coffee'; filled.push('pane-1'); }
+        else if (/пк.?клуб|картинг|развлеч|аттракц|игров|трц|pc club|venue/.test(lower)) { state.sector = 'entertainment'; filled.push('pane-1'); }
+        else if (/производ|напит|fmcg|завод|coca|plant/.test(lower)) { state.sector = 'production'; filled.push('pane-1'); }
+        else if (/онлайн|saas|подписк|edtech|online/.test(lower)) { state.sector = 'online'; filled.push('pane-1'); }
+        else if (/услуг|салон|фитнес|ремонт|service/.test(lower)) { state.sector = 'services'; filled.push('pane-1'); }
+        else { missing.push('pane-1'); }
+
+        state.avgCheck = SECTORS[state.sector].defaultCheck;
+
+        const staffMatch = lower.match(/(\d+)\s*(сотруд|человек|работн|staff|people)/);
+        if (staffMatch) {
+          const n = parseInt(staffMatch[1], 10);
+          state.staff = n <= 5 ? '1-5' : n <= 20 ? '6-20' : n <= 100 ? '21-100' : '100+';
+          filled.push('pane-2');
+        } else { missing.push('pane-2'); }
+
+        if (/более 3|3\+|4 год|5 лет/.test(lower)) state.age = '3+';
+        else if (/2 год|1-3|полтора/.test(lower)) state.age = '1-3';
+        else if (/с нуля|стартап|открыть/.test(lower)) state.age = 'launch';
+
+        const revMatch = lower.match(/(?:выручк[аи]?|revenue)\s*(\d[\d\s.,]*)/);
+        if (revMatch) {
+          const num = parseFloat(revMatch[1].replace(/\s+/g, '').replace(',', '.'));
+          if (!isNaN(num)) {
+            state.revenue = num < 1000 ? Math.round(num * 1000000) : Math.round(num);
+            filled.push('pane-3');
+          }
+        } else { missing.push('pane-3'); }
+
+        if (/выше рынка|премиум|крафт|above market|premium/.test(lower)) state.pricePos = 'above';
+        else if (/ниже рынка|эконом|дешев|below market|economy/.test(lower)) state.pricePos = 'below';
+        else if (/в рынке|средн|at market/.test(lower)) state.pricePos = 'market';
+
+        if (/подписк|абонемент|subscription/.test(lower)) { state.retention = 'subscription'; filled.push('pane-4'); }
+        else if (/нет программы постоянных|без программы|no loyalty/.test(lower)) { state.retention = 'onetime'; filled.push('pane-4'); }
+        else if (/программ[ауы] постоянных|бонус|лояльност|loyalty/.test(lower)) { state.retention = 'loyalty_club'; filled.push('pane-4'); }
+        else { missing.push('pane-4'); }
+
+        const ch = new Set();
+        if (/instagram|соцсет|таргет|tiktok|social/.test(lower)) ch.add('social');
+        if (/блогер|инфлюенс|амбассад|influencer/.test(lower)) ch.add('influencers');
+        if (/бонус|кэшбэк|crm|программ[ауы] лояльност/.test(lower) && !/нет программы/.test(lower)) ch.add('loyalty');
+        if (/офлайн|ритейл|скидк|акци|offline/.test(lower)) ch.add('offline');
+        if (/рассылк|онбординг|email|onboarding/.test(lower)) ch.add('messaging');
+        if (ch.size > 0) { state.channels = ch; filled.push('pane-5'); } else { missing.push('pane-5'); }
+
+        const budMatch = lower.match(/(?:бюджет|budget)\s*(\d[\d\s.,]*)/);
+        if (budMatch) {
+          const bnum = parseFloat(budMatch[1].replace(/\s+/g, '').replace(',', '.'));
+          if (!isNaN(bnum)) {
+            state.budget = bnum < 1000 ? Math.round(bnum * 1000) : Math.round(bnum);
+            filled.push('pane-6');
+          }
+        } else { missing.push('pane-6'); }
+
+        if (/текучк|жалоб|turnover|complaint/.test(lower)) { state.service = 'low'; filled.push('pane-7'); }
+        else if (/стабильн|сильный сервис|stable/.test(lower)) { state.service = 'high'; filled.push('pane-7'); }
+        else { missing.push('pane-7'); }
+
+        syncControls();
+        filled.forEach(id => document.getElementById(id).classList.add('state-ai'));
+        missing.forEach(id => document.getElementById(id).classList.add('state-warn'));
+
+        state.lastParse = { filled: filled.length, missing: missing.length };
+        loader.classList.remove('visible');
+        summary.classList.add('visible');
+        summary.innerHTML = TEXT[state.lang].parseOk(filled.length, missing.length);
+
+        btn.disabled = false;
+        lbl.textContent = t('smartBtn');
+        renderAll();
+      }, 280);
+    }
+
+    // Event bindings — every manual edit clears AI/Review stamp dynamically!
+    document.getElementById('smart-toggle-btn').addEventListener('click', () => setSmartExpanded(!state.smartExpanded));
+    document.getElementById('smart-input').addEventListener('focus', () => setSmartExpanded(true));
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      renderAll();
+    });
+
+    document.querySelectorAll('.scenario-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.scenario = tab.dataset.scenario;
+        if (state.scenario === 'coldstart') state.age = 'launch';
+        else if (state.age === 'launch') state.age = '1-3';
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#sector-options .cell-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sector = btn.dataset.sector;
+        state.avgCheck = SECTORS[state.sector].defaultCheck;
+        clearPaneStatus('pane-1');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#staff-options .seg-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.staff = btn.dataset.staff;
+        clearPaneStatus('pane-2');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#age-options .seg-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.age = btn.dataset.age;
+        clearPaneStatus('pane-2');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.getElementById('revenue-input').addEventListener('input', e => {
+      state.revenue = Math.min(1e15, Math.max(10000, Number(e.target.value) || 0));
+      clearPaneStatus('pane-3');
+      renderAll();
+    });
+
+    document.getElementById('check-input').addEventListener('input', e => {
+      state.avgCheck = Math.max(1, Number(e.target.value) || 0);
+      clearPaneStatus('pane-3');
+      renderAll();
+    });
+
+    document.getElementById('currency-select').addEventListener('change', e => {
+      state.currency = e.target.value;
+      clearPaneStatus('pane-3');
+      renderAll();
+    });
+
+    document.querySelectorAll('#price-options .seg-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pricePos = btn.dataset.price;
+        clearPaneStatus('pane-3');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#retention-options .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.retention = btn.dataset.retention;
+        clearPaneStatus('pane-4');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#channel-options .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = btn.dataset.channel;
+        if (state.channels.has(ch)) state.channels.delete(ch);
+        else state.channels.add(ch);
+        clearPaneStatus('pane-5');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.getElementById('budget-input').addEventListener('input', e => {
+      state.budget = Math.max(0, Number(e.target.value) || 0);
+      clearPaneStatus('pane-6');
+      renderAll();
+    });
+
+    document.querySelectorAll('#budget-presets .seg-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#budget-presets .seg-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const ratio = parseFloat(btn.dataset.bratio);
+        const norm = state.revenue * SECTORS[state.sector].normPct;
+        state.budget = Math.round((norm * ratio) / 10000) * 10000;
+        document.getElementById('budget-input').value = state.budget;
+        clearPaneStatus('pane-6');
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#service-options .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.service = btn.dataset.service;
+        clearPaneStatus('pane-7');
+        syncControls();
+        renderAll();
+      });
+    });
+
+    document.getElementById('csv-load-btn').addEventListener('click', () => {
+      state.csvChurn = 26.4;
+      syncControls();
+      renderAll();
+    });
+
+    document.getElementById('csv-clear-btn').addEventListener('click', () => {
+      state.csvChurn = null;
+      syncControls();
+      renderAll();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('smart-input').value = PRESETS[btn.dataset.preset];
+        runSmartFill();
+      });
+    });
+
+    document.getElementById('smart-parse-btn').addEventListener('click', runSmartFill);
+
+    document.getElementById('whatif-budget').addEventListener('input', e => {
+      state.whatIf.budgetDeltaPct = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById('reset-whatif').addEventListener('click', () => {
+      state.whatIf = { budgetDeltaPct: 0, addLoyalty: false, addInfluencers: false, addMessaging: false, fixService: false };
+      document.getElementById('whatif-budget').value = 0;
+      renderAll();
+    });
+
+    document.getElementById('ai-mode-btn').addEventListener('click', () => {
+      state.offlineMode = !state.offlineMode;
+      document.getElementById('ai-mode-dot').classList.toggle('offline', state.offlineMode);
+      document.getElementById('ai-mode-text').textContent = state.offlineMode ? t('offlineLbl') : t('onlineLbl');
+      renderAll();
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.lang = btn.dataset.lang;
+        applyTranslations();
+        renderAll();
+      });
+    });
+
+    window.addEventListener('resize', () => renderAll());
+
+    applyTheme(state.theme);
+    applyTranslations();
+    syncControls();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -67,6 +67,11 @@ Before implementing the production backend, we benchmarked five classifier famil
 .
 ├── .github/
 │   └── pull_request_template.md
+├── .impeccable/
+│   ├── design.json
+│   └── surfaces/frontend-index-html.md
+├── backend/                                       # FastAPI server (Stage 2)
+├── database/                                      # SQLite & Excel/CSV knowledge base (Stage 2)
 ├── docs/
 │   ├── UNIFIED_CONCEPT.md                         # Complete merged project concept (RU)
 │   ├── PROJECT_PLAN.md                            # Execution plan, roles & cross-platform guide
@@ -75,11 +80,20 @@ Before implementing the production backend, we benchmarked five classifier famil
 │   └── research/
 │       ├── Model_Selection_Benchmark_Report.docx  # 25-run empirical benchmark report
 │       └── IEEE_Paper_Churn_Benchmark.docx        # IEEE student conference paper draft
+├── frontend/
+│   ├── index.html                                 # Interactive UI v2.0 (Dark/Light, RU/KZ/EN)
+│   └── fonts/                                     # Self-hosted offline WOFF2 fonts
+├── ml/                                            # Reproducible training pipeline (Stage 1)
+├── models/
+│   ├── chosen_model/                              # Primary Logistic Regression artifact
+│   └── all_models/                                # All benchmarked models + selection.json
 ├── notebooks/
 │   └── churn_benchmark.ipynb                      # Reproducible 5-model × 5-seed experiment
 ├── scripts/
 │   └── check_materials.py                         # Documentation & repository integrity checker
-├── prototip.html                                  # Interactive landing prototype (v1, v2 update planned)
+├── tests/                                         # Automated ML & API tests
+├── DESIGN.md                                      # Visual design system specification
+├── PRODUCT.md                                     # Product specification & constraints
 ├── requirements.txt                               # Cross-platform Python dependencies
 ├── .env.example                                   # Environment variables template (no secrets)
 ├── .gitattributes                                 # LF normalization across macOS & Windows
@@ -117,8 +131,8 @@ Before implementing the production backend, we benchmarked five classifier famil
    python scripts/check_materials.py
    ```
 
-4. **Preview the current interactive UI prototype:**
-   - Open `prototip.html` directly in a desktop browser (no build step required).
+4. **Preview the interactive UI (v2.0):**
+   - Open `frontend/index.html` directly in a desktop browser (works 100% offline with self-hosted fonts, Dark/Light themes, and RU/KZ/EN switching; no build step required).
 
 ---
 
@@ -126,12 +140,11 @@ Before implementing the production backend, we benchmarked five classifier famil
 
 See [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md) for detailed milestones, ownership, and acceptance criteria.
 
-- [x] Draft original product concept (`v1`) and interactive landing prototype (`prototip.html`)
-- [x] Run reproducible 25-fit benchmark on Kaggle Telco Customer Churn (`notebooks/churn_benchmark.ipynb`)
+- [x] Draft original product concept (`v1`) and benchmark on Kaggle Telco Customer Churn (`notebooks/churn_benchmark.ipynb`)
 - [x] Write model-selection report and IEEE conference paper draft
 - [x] Merge product vision and empirical research into `docs/UNIFIED_CONCEPT.md`
 - [x] Migrate team diploma repository to ChurnSight ML with cross-platform setup and `docs/PROJECT_PLAN.md`
-- [ ] Export reproducible `.joblib` pipelines + feature schema and sync library versions in the IEEE draft
-- [ ] Build FastAPI backend (`/predict/customer`, `/predict/batch`, `/simulate/business`, `/recommendations`) with SQLite & Offline Fallback
-- [ ] Update `prototip.html` / `frontend/` from v1 draft placeholders (`0.928`, `XGBoost + LightGBM`, `18.4k`) to verified v2 metrics and dual-layer UI tabs
-- [ ] Extend experiments with repeated cross-validation, segment-specific thresholds, and Banking/E-commerce datasets
+- [x] Redesign interactive UI to v2.0 (`frontend/index.html`, Dark & Light themes, RU/KZ/EN, self-hosted offline fonts, `PRODUCT.md`, `DESIGN.md`)
+- [ ] Export reproducible `.joblib` pipelines into `models/` and sync library versions in the IEEE draft
+- [ ] Build FastAPI backend (`/predict/customer`, `/predict/batch`, `/simulate/business`, `/smart-fill`, `/recommendations`) with SQLite & Offline Fallback
+- [ ] Connect `frontend/index.html` to live FastAPI endpoints and expand ML benchmarks (repeated CV & multi-sector datasets)

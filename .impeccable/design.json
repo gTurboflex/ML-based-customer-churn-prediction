@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T16:18:00Z",
+  "title": "Design System: ChurnSight ML",
+  "extensions": {
+    "colorMeta": {
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#0D1117",
+        "tonalRamp": [
+          "#06080B",
+          "#0B0F14",
+          "#0D1117",
+          "#151A22",
+          "#1B212B",
+          "#262C36",
+          "#8B949E",
+          "#E6EDF3"
+        ]
+      },
+      "graphite-panel": {
+        "role": "neutral",
+        "displayName": "Graphite Panel",
+        "canonical": "#151A22",
+        "tonalRamp": [
+          "#090C10",
+          "#11161D",
+          "#151A22",
+          "#1B212B",
+          "#262C36",
+          "#37404E",
+          "#8B949E",
+          "#E6EDF3"
+        ]
+      },
+      "syntax-keyword": {
+        "role": "primary",
+        "displayName": "Syntax Keyword Blue",
+        "canonical": "#79C0FF",
+        "tonalRamp": [
+          "#0D2440",
+          "#133966",
+          "#1A5FD0",
+          "#388BFD",
+          "#58A6FF",
+          "#79C0FF",
+          "#A5D6FF",
+          "#DCEEFF"
+        ]
+      },
+      "syntax-string": {
+        "role": "secondary",
+        "displayName": "Syntax String Green",
+        "canonical": "#56D364",
+        "tonalRamp": [
+          "#0D2614",
+          "#163B20",
+          "#23592E",
+          "#2EA043",
+          "#3FB950",
+          "#56D364",
+          "#85E89D",
+          "#D1F7DA"
+        ]
+      },
+      "syntax-number": {
+        "role": "secondary",
+        "displayName": "Syntax Number Violet",
+        "canonical": "#C678DD",
+        "tonalRamp": [
+          "#26152E",
+          "#3D224A",
+          "#553563",
+          "#8957E5",
+          "#A371F7",
+          "#C678DD",
+          "#DEC0EC",
+          "#F3E5FA"
+        ]
+      },
+      "syntax-warning": {
+        "role": "secondary",
+        "displayName": "Syntax Warning Amber",
+        "canonical": "#E3B341",
+        "tonalRamp": [
+          "#2B1F08",
+          "#4A360F",
+          "#6E541A",
+          "#9E6A03",
+          "#D29922",
+          "#E3B341",
+          "#F2CC60",
+          "#FBE8B2"
+        ]
+      },
+      "syntax-danger": {
+        "role": "secondary",
+        "displayName": "Syntax Danger Red",
+        "canonical": "#F85149",
+        "tonalRamp": [
+          "#2D1111",
+          "#4D1D1D",
+          "#6E2D2C",
+          "#B62324",
+          "#DA3633",
+          "#F85149",
+          "#FF7B72",
+          "#FFD6D3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "kpi": {
+        "displayName": "KPI Figure",
+        "purpose": "Headline churn probability, M12 projected revenue, and What-If delta."
+      },
+      "title": {
+        "displayName": "Brand & Title",
+        "purpose": "Topbar title and recommendation headings."
+      },
+      "body": {
+        "displayName": "Body Copy",
+        "purpose": "Form controls, Smart Fill text, and recommendation copy."
+      },
+      "panel-label": {
+        "displayName": "Panel Label",
+        "purpose": "Small-caps uppercase monospace headers above tiled regions."
+      },
+      "mono-data": {
+        "displayName": "Mono Data",
+        "purpose": "Tabular numeric inputs, chart axes, XAI deltas, and JSON inspector."
+      }
+    },
+    "shadows": [
+      {
+        "name": "none",
+        "value": "none",
+        "purpose": "Strictly flat console using 1px hairline seams and tonal elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-console",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "140–200ms state transitions on controls, focus borders, and XAI bar width updates."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1140px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Triggers AI Smart Fill JSON extraction or primary confirmation.",
+      "html": "<button class=\"ds-btn-primary\">Распознать</button>",
+      "css": ".ds-btn-primary { border: 1px solid #388BFD; background: rgba(121, 192, 255, 0.11); color: #79C0FF; font-family: 'Golos Text', sans-serif; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 4px; cursor: pointer; } .ds-btn-primary:hover { background: #1A5FD0; color: #FFFFFF; border-color: #79C0FF; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Attaches optional demo CSV or invokes secondary panel actions.",
+      "html": "<button class=\"ds-btn-secondary\">Демо-CSV (320)</button>",
+      "css": ".ds-btn-secondary { border: 1px solid #37404E; background: #1B212B; color: #E6EDF3; font-family: 'Golos Text', sans-serif; font-size: 12px; font-weight: 500; padding: 6px 11px; border-radius: 4px; cursor: pointer; } .ds-btn-secondary:hover { border-color: #79C0FF; background: #232B38; }"
+    },
+    {
+      "name": "Isolated Reset Button",
+      "kind": "button",
+      "refersTo": "button-danger-dashed",
+      "description": "Isolated dashed destructive/reset action separated from primary controls.",
+      "html": "<button class=\"ds-btn-danger\">Сбросить What-If</button>",
+      "css": ".ds-btn-danger { border: 1px dashed #6E2D2C; background: transparent; color: #F85149; font-family: 'Golos Text', sans-serif; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 4px; cursor: pointer; } .ds-btn-danger:hover { background: rgba(248, 81, 73, 0.11); border-color: #F85149; }"
+    },
+    {
+      "name": "Numeric Field Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed tabular numeric input for monthly revenue and marketing budget.",
+      "html": "<input class=\"ds-input\" type=\"number\" value=\"4500000\" />",
+      "css": ".ds-input { background: #0B0F14; border: 1px solid #262C36; border-radius: 4px; padding: 7px 10px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #E6EDF3; } .ds-input:focus { border-color: #388BFD; outline: none; }"
+    },
+    {
+      "name": "Zero-Axis XAI Driver Row",
+      "kind": "custom",
+      "description": "Calibrated centered zero-axis bar comparing positive churn drag against negative retention anchors.",
+      "html": "<div class=\"ds-xai-row\"><span class=\"ds-xai-name\">Нет бонусной CRM</span><div class=\"ds-zero-axis\"><div class=\"ds-bar-pos\"></div></div><span class=\"ds-xai-val\">+2.4%</span></div>",
+      "css": ".ds-xai-row { display: grid; grid-template-columns: 150px 120px 52px; align-items: center; gap: 10px; font-family: 'Golos Text', sans-serif; font-size: 12.5px; color: #B1BAC4; } .ds-zero-axis { position: relative; height: 12px; background: #151A22; border: 1px solid #1D232C; } .ds-zero-axis::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #37404E; } .ds-bar-pos { position: absolute; left: 50%; top: 2px; height: 6px; width: 28%; background: #F85149; } .ds-xai-val { font-family: 'JetBrains Mono', monospace; color: #F85149; text-align: right; font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Graphite Analytical Console",
+    "overview": "ChurnSight ML is a dark-first decision-support console built for precision, speed, and zero visual theater. Rather than floating white cards over light gray or decorating machine learning outputs with purple gradients and emoji icons, every workspace region tiles flush on a deep graphite ground separated solely by crisp 1px hairline seams.",
+    "keyCharacteristics": [
+      "Hairline-tiled architecture with zero drop shadows and zero nested card shells.",
+      "Single-step tonal elevation (#0D1117 ground, #151A22 panel, #1B212B elevated control).",
+      "Syntax-derived semantic accents reserved exclusively for state, selection, and quantitative data.",
+      "Tabular monospace numerals (JetBrains Mono) paired with compact Cyrillic/Kazakh/Latin UI sans (Golos Text)."
+    ],
+    "rules": [
+      {
+        "name": "The Syntax-Only Color Rule",
+        "body": "No accent color may appear as decorative chrome, background gradient, or inactive icon tint; every colored pixel must map to a state, selection, or data direction.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do separate workspace regions with crisp 1px solid #262C36 seams and single-step tonal shifts (#0D1117 / #151A22 / #1B212B).",
+      "Do isolate reset and detach controls in dashed red outline buttons (#6E2D2C / #F85149) away from primary actions.",
+      "Do use font-variant-numeric: tabular-nums and JetBrains Mono on every KPI, axis tick, and signed XAI delta.",
+      "Do keep all SVG icons uniform (12px–15px, 1.8–2px stroke) and maintain >= 4.5:1 text contrast on dark inputs (#8B949E minimum)."
+    ],
+    "donts": [
+      "Don't add CSS gradients, blurred glow halos, drop shadows, or nested rounded cards.",
+      "Don't use Unicode emojis as UI icons or purple gradient banners for AI features.",
+      "Don't apply uppercase transforms to mathematical symbols such as α = 0.75.",
+      "Don't display multiple competing ML models' charts on the main workspace; keep one authoritative forecast on screen."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "2e266dea31744375cf54ff9075fbcd820fb1ff24ef8db82f98c55519463c148d"
+  }
+}

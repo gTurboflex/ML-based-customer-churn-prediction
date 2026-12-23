@@ -13,7 +13,7 @@
 | **Официальная тема (RU)** | *Разработка системы и анализа прогнозирования оттока клиентов на основе ML* |
 | **Официальная тема (KZ)** | *ML-ге негізделген тұтынушылардың кетуін болжау және талдау жүйесін әзірлеу* |
 | **Научный руководитель** | **Aigerim Bakiyeva** |
-| **Рабочий репозиторий** | `gTurboflex/gemz-adaptive-roguelike` (переведён со старой темы roguelike на ChurnSight ML) |
+| **Рабочий репозиторий** | `gTurboflex/ML-based-customer-churn-prediction` (переименован и переведён со старой темы на ChurnSight ML) |
 | **Референс-концепт** | [`docs/UNIFIED_CONCEPT.md`](UNIFIED_CONCEPT.md) |
 
 ### Состав команды и платформы разработки
@@ -32,7 +32,7 @@
 
 ### Выполнено и верифицировано
 - [x] Сформирован исходный продуктовый концепт `v1` ([`docs/original/ChurnSight_ML_Original_Concept.docx`](original/ChurnSight_ML_Original_Concept.docx)).
-- [x] Создан интерактивный лендинг-прототип `v1` ([`prototip.html`](../prototip.html)).
+- [x] Разработан интерактивный веб-интерфейс **v2.0** ([`frontend/index.html`](../frontend/index.html)) в тёмной и светлой темах, с локальными офлайн-шрифтами, поддержкой RU/KZ/EN, AI Smart Fill и умным What-If (старый макет `v1` удалён).
 - [x] Проведён воспроизводимый бенчмарк **5 моделей × 5 seed = 25 прогонов** на Kaggle IBM Telco Customer Churn (`7 043` записи, `46` признаков, split `70/15/15`, [`notebooks/churn_benchmark.ipynb`](../notebooks/churn_benchmark.ipynb)).
 - [x] Зафиксированы результаты выбора модели: **Logistic Regression (L2)** — лидер по Test ROC-AUC (`0.8447 ± 0.0000`), Recall (`0.7794`), Churn F1 (`0.6213`), Fit `0.03 с`, размер `~4 КБ`; **Random Forest** — вторичная модель (`ROC-AUC 0.8395`, `PR-AUC 0.6676`, `Accuracy 0.7714`).
 - [x] Подготовлены отчёт о выборе модели ([`docs/research/Model_Selection_Benchmark_Report.docx`](research/Model_Selection_Benchmark_Report.docx)) и черновик статьи IEEE ([`docs/research/IEEE_Paper_Churn_Benchmark.docx`](research/IEEE_Paper_Churn_Benchmark.docx)).
@@ -128,11 +128,17 @@
 ├── ml/                                            # [Этап 1] Обучение, схема признаков, калибровка
 ├── backend/                                       # [Этап 2] FastAPI, роутеры, Gemini + Offline Fallback
 ├── database/                                      # [Этап 2] Инициализация SQLite и справочники секторов
-├── frontend/                                      # [Этап 3] Веб-интерфейс v2.0 (RU / KZ / EN)
+├── frontend/
+│   ├── index.html                                 # Веб-интерфейс v2.0 (Dark/Light, RU/KZ/EN)
+│   └── fonts/                                     # Локальные офлайн-шрифты (Golos Text, JetBrains Mono)
+├── models/
+│   ├── chosen_model/                              # [Этап 1] Победившая модель Logistic Regression (.joblib)
+│   └── all_models/                                # [Этап 1] Все 5 моделей + selection.json
 ├── tests/                                         # [Этапы 1–3] Автотесты ML, API и контрактов
 ├── scripts/
 │   └── check_materials.py                         # Проверка целостности документов и ссылок
-├── prototip.html                                  # Интерактивный прототип v1 (обновляется на Этапе 3)
+├── DESIGN.md                                      # Спецификация дизайн-системы
+├── PRODUCT.md                                     # Продуктовая спецификация и ограничения
 ├── requirements.txt                               # Кросс-платформенные зависимости Python
 ├── .env.example                                   # Шаблон переменных окружения (без секретов)
 ├── .gitattributes                                 # Единые переносы строк LF (macOS ↔ Windows)
